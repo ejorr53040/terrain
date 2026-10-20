@@ -187,3 +187,17 @@ _Avoid_: Hot corner, drawer
 **Overlay pointer**:
 A hand cursor over the Overlay working it like a mouse: a pinch clicks, a pinch-drag moves a slider at half the hand's speed once the hand has moved past a small dead zone (so a tap's drift doesn't turn the click into a drag). A pinch that starts over the Overlay never grabs a Shape. The first hand in owns it until it leaves.
 _Avoid_: Virtual mouse
+
+### Cirro view
+
+**Node block**:
+A Cirrocumulus Node as one block: its CPU, memory and network, with its VM boxes stacked under its header. Greyed with the reason while the Node agent can't be reached; it keeps polling.
+_Avoid_: Host, server card
+
+**VM box**:
+One VM attached to its Node block: running, parked (❄, shown until its snapshot is removed) or ended (fades out over 10 s, then drops off). Its right-click menu parks a running VM or wakes a parked one; with hands that is terrain-desktop's long press.
+_Avoid_: VM card, tile
+
+**Command block** (later):
+A cirro command (run, stop, rm, …) as a block you drop on a Node block or VM box. Not built yet: today only park and wake exist, as a VM box's menu.
+_Avoid_: Button, action

@@ -2443,6 +2443,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "cirro-proto"
+version = "0.1.0"
+source = "git+https://github.com/ejorr53040/cirrocumulus?rev=168a273#168a27337992ecb0e7f595f3491a858037031c15"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "clang-sys"
 version = "1.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6719,6 +6727,17 @@ dependencies = [
  "toml",
  "tree-sitter",
  "tree-sitter-rust",
+]
+
+[[package]]
+name = "terrain-cirro"
+version = "0.1.0"
+dependencies = [
+ "cirro-proto",
+ "eframe",
+ "serde",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

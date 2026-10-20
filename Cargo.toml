@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/terrain-hands", "crates/terrain-app", "crates/terrain-desktop", "crates/terrain-gestures", "crates/terrain-blocks", "crates/terrain-grid"]
+members = ["crates/terrain-hands", "crates/terrain-app", "crates/terrain-desktop", "crates/terrain-gestures", "crates/terrain-blocks", "crates/terrain-grid", "crates/terrain-cirro"]
 
 [workspace.package]
 edition = "2024"
