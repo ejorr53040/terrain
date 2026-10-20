@@ -1,6 +1,6 @@
 use cirro_proto::EndReason;
 use serde_json::{Value, json};
-use terrain_cirro::{Action, Cluster, Poll, VmState};
+use terrain_cirro::{Cluster, Command, Poll, VmState};
 
 /// One poll as the agent answers it: `vms` is `GET /vms?all=true`, and
 /// `/stats` holds the ones still running with their histories.
@@ -120,10 +120,10 @@ fn a_running_vm_offers_park_and_shows_parking_until_a_poll_finds_it_parked() {
     let running = || poll(2000, json!([vm("web", json!(null), json!([]))]));
     let mut cluster = Cluster::default();
     cluster.update(Ok(running()));
-    assert_eq!(cluster.node().vms[0].action, Some(Action::Park));
+    assert_eq!(cluster.node().vms[0].command, Some(Command::Park));
     assert_eq!(cluster.node().vms[0].note, None);
 
-    cluster.request("web", Action::Park);
+    cluster.request("web", Command::Park);
     assert_eq!(cluster.node().vms[0].note.as_deref(), Some("parking…"));
     cluster.answered("web", Ok(()));
     cluster.update(Ok(running()));
@@ -142,7 +142,7 @@ fn a_running_vm_offers_park_and_shows_parking_until_a_poll_finds_it_parked() {
         )]),
     )));
     assert_eq!(cluster.node().vms[0].note, None);
-    assert_eq!(cluster.node().vms[0].action, Some(Action::Wake));
+    assert_eq!(cluster.node().vms[0].command, Some(Command::Wake));
 }
 
 #[test]
@@ -155,9 +155,9 @@ fn a_failed_wake_shows_the_agents_error_on_the_box_and_ended_vms_offer_nothing()
             vm("job", json!({ "at": 1999, "reason": "exited" }), json!([])),
         ]),
     )));
-    assert_eq!(cluster.node().vms[1].action, None);
+    assert_eq!(cluster.node().vms[1].command, None);
 
-    cluster.request("quiz", Action::Wake);
+    cluster.request("quiz", Command::Wake);
     assert_eq!(cluster.node().vms[0].note.as_deref(), Some("waking…"));
     cluster.answered("quiz", Err("no snapshot for quiz".into()));
     assert_eq!(
@@ -165,4 +165,60 @@ fn a_failed_wake_shows_the_agents_error_on_the_box_and_ended_vms_offer_nothing()
         Some("no snapshot for quiz")
     );
     assert_eq!(cluster.node().vms[0].state, VmState::Parked);
+}
+
+#[test]
+fn a_waking_vm_keeps_its_box_while_the_agent_starts_it_and_lists_it_nowhere() {
+    let parked = || {
+        poll(
+            2000,
+            json!([vm(
+                "quiz",
+                json!({ "at": 1500, "reason": "parked" }),
+                json!([])
+            )]),
+        )
+    };
+    let mut cluster = Cluster::default();
+    cluster.update(Ok(parked()));
+    cluster.request("quiz", Command::Wake);
+
+    // While the wake runs the agent lists the VM as neither parked nor running.
+    cluster.update(Ok(poll(2001, json!([]))));
+    assert_eq!(cluster.node().vms.len(), 1);
+    assert_eq!(cluster.node().vms[0].note.as_deref(), Some("waking…"));
+
+    cluster.answered("quiz", Ok(()));
+    cluster.update(Ok(poll(2002, json!([vm("quiz", json!(null), json!([]))]))));
+    assert_eq!(cluster.node().vms[0].state, VmState::Running);
+    assert_eq!(cluster.node().vms[0].note, None);
+
+    // Once answered, a VM missing from a poll is gone (someone removed it).
+    cluster.request("quiz", Command::Park);
+    cluster.answered("quiz", Ok(()));
+    cluster.update(Ok(poll(2003, json!([]))));
+    assert!(cluster.node().vms.is_empty());
+}
+
+#[test]
+fn parked_boxes_are_dimmed_and_a_greyed_node_offers_no_commands() {
+    let up = || {
+        poll(
+            2000,
+            json!([
+                vm("web", json!(null), json!([])),
+                vm("quiz", json!({ "at": 1500, "reason": "parked" }), json!([])),
+            ]),
+        )
+    };
+    let mut cluster = Cluster::default();
+    cluster.update(Ok(up()));
+    assert_eq!(cluster.node().vms[0].opacity, 1.0);
+    assert_eq!(cluster.node().vms[1].opacity, 0.6);
+
+    cluster.update(Err("connect: refused".into()));
+    assert!(cluster.node().vms.iter().all(|vm| vm.command.is_none()));
+
+    cluster.update(Ok(up()));
+    assert_eq!(cluster.node().vms[1].command, Some(Command::Wake));
 }

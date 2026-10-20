@@ -10,7 +10,7 @@ use std::time::Duration;
 use cirro_proto::ErrorBody;
 use serde::de::DeserializeOwned;
 
-use crate::{Action, Poll};
+use crate::{Command, Poll};
 
 /// `GET /stats` and `GET /vms?all=true`.
 pub fn poll(socket: &Path) -> Result<Poll, String> {
@@ -21,22 +21,21 @@ pub fn poll(socket: &Path) -> Result<Poll, String> {
 }
 
 /// Park or wake `vm`; the agent's error message on failure.
-pub fn act(socket: &Path, vm: &str, action: Action) -> Result<(), String> {
-    request(socket, "POST", &action.path(vm)).map(drop)
+pub fn act(socket: &Path, vm: &str, command: Command) -> Result<(), String> {
+    // A wake boots a VM from its snapshot, which takes a moment.
+    request(socket, "POST", &command.path(vm), Duration::from_secs(30)).map(drop)
 }
 
 fn get<T: DeserializeOwned>(socket: &Path, path: &str) -> Result<T, String> {
-    let body = request(socket, "GET", path)?;
+    // Short, so a hung agent greys the Node block soon.
+    let body = request(socket, "GET", path, Duration::from_secs(5))?;
     serde_json::from_slice(&body).map_err(|e| format!("unexpected answer to {path}: {e}"))
 }
 
-fn request(socket: &Path, method: &str, path: &str) -> Result<Vec<u8>, String> {
+fn request(socket: &Path, method: &str, path: &str, timeout: Duration) -> Result<Vec<u8>, String> {
     let io = |e: std::io::Error| format!("Node agent at {}: {e}", socket.display());
     let mut stream = UnixStream::connect(socket).map_err(io)?;
-    // A wake boots a VM from its snapshot, which takes a moment.
-    stream
-        .set_read_timeout(Some(Duration::from_secs(30)))
-        .map_err(io)?;
+    stream.set_read_timeout(Some(timeout)).map_err(io)?;
     write!(
         stream,
         "{method} {path} HTTP/1.0\r\nhost: agent\r\ncontent-length: 0\r\n\r\n"

@@ -14,6 +14,9 @@ pub struct Poll {
     pub vms: Vec<VmInfo>,
 }
 
+/// How dim a parked VM's box is.
+pub const PARKED_OPACITY: f32 = 0.6;
+
 /// How long an Ended VM stays on its Node, fading.
 pub const FADE_SECS: u64 = 10;
 
@@ -25,26 +28,26 @@ pub enum VmState {
     Ended(EndReason),
 }
 
-/// What a VM box's right-click menu offers.
+/// A cirro command a VM box's right-click menu offers.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub enum Action {
+pub enum Command {
     Park,
     Wake,
 }
 
-impl Action {
+impl Command {
     /// The agent path that does it.
     pub fn path(self, vm: &str) -> String {
         match self {
-            Action::Park => format!("/vms/{vm}/park"),
-            Action::Wake => format!("/vms/{vm}/wake"),
+            Command::Park => format!("/vms/{vm}/park"),
+            Command::Wake => format!("/vms/{vm}/wake"),
         }
     }
 
     fn done(self, state: VmState) -> bool {
         matches!(
             (self, state),
-            (Action::Park, VmState::Parked) | (Action::Wake, VmState::Running)
+            (Command::Park, VmState::Parked) | (Command::Wake, VmState::Running)
         )
     }
 }
@@ -56,9 +59,10 @@ pub struct VmBox {
     pub cpu_percent: Option<f64>,
     pub memory_bytes: Option<u64>,
     pub mem_mib: u32,
-    /// 1 while it runs or is parked; an Ended VM fades to 0 over [`FADE_SECS`].
+    /// 1 while it runs, [`PARKED_OPACITY`] while parked; an Ended VM fades to 0
+    /// over [`FADE_SECS`].
     pub opacity: f32,
-    pub action: Option<Action>,
+    pub command: Option<Command>,
     /// "parking…" or "waking…" until a poll confirms it, or the agent's error.
     pub note: Option<String>,
 }
@@ -75,9 +79,10 @@ pub struct NodeBlock {
 #[derive(Debug, Default)]
 pub struct Cluster {
     node: NodeBlock,
-    /// Requested actions not yet confirmed by a poll, by VM name.
-    pending: HashMap<String, Action>,
-    /// The agent's answer to a VM's last failed action, until the next one.
+    /// Requested commands not yet confirmed by a poll, by VM name, and whether
+    /// the agent has answered yet.
+    pending: HashMap<String, (Command, bool)>,
+    /// The agent's answer to a VM's last failed command, until the next one.
     errors: HashMap<String, String>,
 }
 
@@ -87,18 +92,22 @@ impl Cluster {
             Ok(poll) => poll,
             Err(e) => {
                 self.node.unreachable = Some(e);
+                // Every command would fail the same way until the agent is back.
+                for vm in &mut self.node.vms {
+                    vm.command = None;
+                }
                 return;
             }
         };
         self.node.unreachable = None;
         self.node.rates = poll.stats.node.last().copied();
-        self.node.vms = poll
+        let vms: Vec<VmBox> = poll
             .vms
             .iter()
             .filter_map(|info| {
                 let (state, opacity) = match &info.ended {
                     None => (VmState::Running, 1.0),
-                    Some(e) if e.reason == EndReason::Parked => (VmState::Parked, 1.0),
+                    Some(e) if e.reason == EndReason::Parked => (VmState::Parked, PARKED_OPACITY),
                     Some(e) => {
                         let age = poll.stats.now.saturating_sub(e.at);
                         if age > FADE_SECS {
@@ -123,37 +132,54 @@ impl Cluster {
                     memory_bytes: latest.map(|r| r.memory_bytes),
                     mem_mib: info.mem_mib,
                     opacity,
-                    action: match state {
-                        VmState::Running => Some(Action::Park),
-                        VmState::Parked => Some(Action::Wake),
+                    command: match state {
+                        VmState::Running => Some(Command::Park),
+                        VmState::Parked => Some(Command::Wake),
                         VmState::Ended(_) => None,
                     },
                     note: None,
                 })
             })
             .collect();
-        let vms = &self.node.vms;
-        self.pending.retain(|name, action| {
-            vms.iter()
-                .any(|vm| vm.name == *name && !action.done(vm.state))
+        let old = std::mem::replace(&mut self.node.vms, vms);
+        self.pending.retain(|name, (command, answered)| {
+            match self.node.vms.iter().find(|vm| vm.name == *name) {
+                Some(vm) => !command.done(vm.state),
+                // The agent lists a VM it is starting nowhere, so mid-wake its old
+                // box stays until the agent answers.
+                None => match old.iter().find(|vm| vm.name == *name) {
+                    Some(vm) if !*answered => {
+                        self.node.vms.push(vm.clone());
+                        true
+                    }
+                    _ => false,
+                },
+            }
         });
         self.notes();
     }
 
-    /// The user asked for `action` on `vm`; it shows as pending from now.
-    pub fn request(&mut self, vm: &str, action: Action) {
+    /// The user asked for `command` on `vm`; it shows as pending from now.
+    pub fn request(&mut self, vm: &str, command: Command) {
         self.errors.remove(vm);
-        self.pending.insert(vm.to_string(), action);
+        self.pending.insert(vm.to_string(), (command, false));
         self.notes();
     }
 
     /// The agent answered the request for `vm`. Success stays pending until a
     /// poll shows the change.
     pub fn answered(&mut self, vm: &str, answer: Result<(), String>) {
-        if let Err(e) = answer {
-            self.pending.remove(vm);
-            self.errors.insert(vm.to_string(), e);
-            self.notes();
+        match answer {
+            Ok(()) => {
+                if let Some((_, answered)) = self.pending.get_mut(vm) {
+                    *answered = true;
+                }
+            }
+            Err(e) => {
+                self.pending.remove(vm);
+                self.errors.insert(vm.to_string(), e);
+                self.notes();
+            }
         }
     }
 
@@ -164,8 +190,8 @@ impl Cluster {
                 .get(&vm.name)
                 .cloned()
                 .or(match self.pending.get(&vm.name) {
-                    Some(Action::Park) => Some("parking…".into()),
-                    Some(Action::Wake) => Some("waking…".into()),
+                    Some((Command::Park, _)) => Some("parking…".into()),
+                    Some((Command::Wake, _)) => Some("waking…".into()),
                     None => None,
                 });
         }

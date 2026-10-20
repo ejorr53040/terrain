@@ -190,14 +190,20 @@ _Avoid_: Virtual mouse
 
 ### Cirro view
 
+"Node" here is Cirrocumulus's own word for a machine running its agent, and a VM box is a cirro VM, so neither clashes with Blocks' Block or the cube world's Arena.
+
+**Cluster**:
+Everything the cirro view shows, rebuilt from each poll of the Node agent: today one Node block; Machines and more Nodes later.
+_Avoid_: Fleet, dashboard
+
 **Node block**:
 A Cirrocumulus Node as one block: its CPU, memory and network, with its VM boxes stacked under its header. Greyed with the reason while the Node agent can't be reached; it keeps polling.
 _Avoid_: Host, server card
 
 **VM box**:
-One VM attached to its Node block: running, parked (❄, shown until its snapshot is removed) or ended (fades out over 10 s, then drops off). Its right-click menu parks a running VM or wakes a parked one; with hands that is terrain-desktop's long press.
+One VM attached to its Node block: running, parked (dimmed with ❄, shown until its snapshot is removed) or ended (fades out over 10 s, then drops off). Its right-click menu parks a running VM or wakes a parked one; with hands that is terrain-desktop's long press.
 _Avoid_: VM card, tile
 
 **Command block** (later):
-A cirro command (run, stop, rm, …) as a block you drop on a Node block or VM box. Not built yet: today only park and wake exist, as a VM box's menu.
+A cirro command (run, stop, rm, …) as a block you drop on a Node block or VM box. Not built yet: today park and wake are the only Commands, in a VM box's menu.
 _Avoid_: Button, action

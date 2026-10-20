@@ -13,7 +13,7 @@ use std::sync::mpsc;
 use std::time::Duration;
 
 use eframe::egui::{self, RichText};
-use terrain_cirro::{Action, Cluster, Poll, VmBox, VmState, client};
+use terrain_cirro::{Cluster, Command, Poll, VmBox, VmState, client};
 
 const POLL: Duration = Duration::from_secs(1);
 const BOX_WIDTH: f32 = 170.0;
@@ -85,21 +85,21 @@ impl eframe::App for App {
                 });
             self.scene = scene;
         });
-        if let Some((vm, action)) = requested {
-            self.cluster.request(&vm, action);
+        if let Some((vm, command)) = requested {
+            self.cluster.request(&vm, command);
             let (socket, answers, ctx) =
                 (self.socket.clone(), self.answers.clone(), ui.ctx().clone());
             std::thread::spawn(move || {
-                let _ = answers.send((vm.clone(), client::act(&socket, &vm, action)));
+                let _ = answers.send((vm.clone(), client::act(&socket, &vm, command)));
                 ctx.request_repaint();
             });
         }
     }
 }
 
-/// The Node block with its VM boxes stacked under its header; returns the action
+/// The Node block with its VM boxes stacked under its header; returns the command
 /// picked from a box's menu.
-fn node_block(ui: &mut egui::Ui, cluster: &Cluster) -> Option<(String, Action)> {
+fn node_block(ui: &mut egui::Ui, cluster: &Cluster) -> Option<(String, Command)> {
     let p = look::palette(ui);
     let node = cluster.node();
     let mut picked = None;
@@ -124,8 +124,8 @@ fn node_block(ui: &mut egui::Ui, cluster: &Cluster) -> Option<(String, Action)> 
                     ui.label(RichText::new("no VMs").color(p.dim));
                 }
                 for vm in &node.vms {
-                    if let Some(action) = vm_box(ui, vm, &p) {
-                        picked = Some((vm.name.clone(), action));
+                    if let Some(command) = vm_box(ui, vm, &p) {
+                        picked = Some((vm.name.clone(), command));
                     }
                 }
             });
@@ -148,7 +148,7 @@ fn node_rates(cluster: &Cluster) -> String {
     }
 }
 
-fn vm_box(ui: &mut egui::Ui, vm: &VmBox, p: &look::Palette) -> Option<Action> {
+fn vm_box(ui: &mut egui::Ui, vm: &VmBox, p: &look::Palette) -> Option<Command> {
     let (fill, edge, status) = match vm.state {
         VmState::Running => (p.surface, p.ok, "running".to_string()),
         VmState::Parked => (p.inset, p.b5, "❄ parked".to_string()),
@@ -183,15 +183,15 @@ fn vm_box(ui: &mut egui::Ui, vm: &VmBox, p: &look::Palette) -> Option<Action> {
         .inner
         .response;
     let mut picked = None;
-    if let Some(action) = vm.action {
+    if let Some(command) = vm.command {
         ui.interact(shown.rect, ui.id().with(&vm.name), egui::Sense::click())
             .context_menu(|ui| {
-                let label = match action {
-                    Action::Park => "Park",
-                    Action::Wake => "Wake",
+                let label = match command {
+                    Command::Park => "Park",
+                    Command::Wake => "Wake",
                 };
                 if ui.button(RichText::new(label).size(18.0)).clicked() {
-                    picked = Some(action);
+                    picked = Some(command);
                     ui.close();
                 }
             });

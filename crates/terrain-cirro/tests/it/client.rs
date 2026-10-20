@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use std::sync::mpsc;
 use std::thread;
 
-use terrain_cirro::{Action, client};
+use terrain_cirro::{Command, client};
 
 /// A fake Node agent answering each connection with the next canned
 /// `(status, body)`, and reporting each request line it got.
@@ -47,11 +47,11 @@ fn park_and_wake_post_to_the_agent_and_its_error_comes_back() {
         ("409 Conflict", r#"{"error":"quiz is not parked"}"#),
     ]);
 
-    assert_eq!(client::act(&socket, "web", Action::Park), Ok(()));
+    assert_eq!(client::act(&socket, "web", Command::Park), Ok(()));
     assert_eq!(requests.recv().unwrap(), "POST /vms/web/park HTTP/1.0");
 
     assert_eq!(
-        client::act(&socket, "quiz", Action::Wake),
+        client::act(&socket, "quiz", Command::Wake),
         Err("quiz is not parked".into())
     );
     assert_eq!(requests.recv().unwrap(), "POST /vms/quiz/wake HTTP/1.0");
