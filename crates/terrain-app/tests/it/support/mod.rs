@@ -90,6 +90,18 @@ impl Pose {
             ..self
         }
     }
+
+    /// Where the hand's 21 landmarks really are: the user's level frame,
+    /// meters, x right, y up, z away from the camera.
+    pub fn joints(&self) -> [Vec3; 21] {
+        let mut local = OPEN_HAND.map(Vec3::from_array);
+        if let Some(gap) = self.pinch_gap {
+            local[4] = local[8] + Vec3::new(-gap, 0.0, 0.0);
+        }
+        let palm =
+            landmark::PALM.map(|i| local[i]).iter().sum::<Vec3>() / landmark::PALM.len() as f32;
+        local.map(|p| self.at + self.rotation * (p - palm))
+    }
 }
 
 /// The webcam the synthetic hands are seen through. Poses are given in the
@@ -116,16 +128,10 @@ impl TestCamera {
     /// world landmarks in meters (y down) along the camera's axes, image
     /// landmarks normalized (y down).
     pub fn hand(&self, pose: Pose) -> Hand {
-        let mut local = OPEN_HAND.map(Vec3::from_array);
-        if let Some(gap) = pose.pinch_gap {
-            local[4] = local[8] + Vec3::new(-gap, 0.0, 0.0);
-        }
-        let palm =
-            landmark::PALM.map(|i| local[i]).iter().sum::<Vec3>() / landmark::PALM.len() as f32;
         // From the user's level frame into the camera's axes.
         let to_camera = Quat::from_rotation_x(self.pitch_deg.to_radians());
         let at = to_camera * pose.at;
-        let local = local.map(|p| to_camera * (pose.rotation * (p - palm)));
+        let local = pose.joints().map(|p| to_camera * (p - pose.at));
         // Project with our own pinhole math, so the app's unprojection is
         // checked rather than reused.
         let half_w = (self.hfov_deg.to_radians() / 2.0).tan();

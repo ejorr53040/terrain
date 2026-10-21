@@ -13,6 +13,7 @@ mod overlay_pointer;
 mod physics;
 mod physics_menu;
 mod scene;
+mod skeleton;
 mod steady;
 mod stretch;
 mod support;

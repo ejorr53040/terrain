@@ -24,6 +24,12 @@ pub mod landmark {
 
     /// Landmarks that stay put while the fingers move: their mean is the palm center.
     pub const PALM: [usize; 5] = [WRIST, INDEX_MCP, MIDDLE_MCP, RING_MCP, PINKY_MCP];
+
+    /// The landmark each one hangs from: its bone runs parent → landmark.
+    /// The wrist is its own parent.
+    pub const PARENT: [usize; 21] = [
+        0, 0, 1, 2, 3, 0, 5, 6, 7, 0, 9, 10, 11, 0, 13, 14, 15, 0, 17, 18, 19,
+    ];
 }
 
 /// Everything the tracker saw in one camera frame.

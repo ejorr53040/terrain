@@ -216,6 +216,9 @@ pub struct HandState {
     pub handedness: Handedness,
     /// Palm center, meters.
     pub position: Vec3,
+    /// The 21 landmarks (`landmark::*`), meters, placed around `position`:
+    /// the hand's own shape, unsmoothed, so fingers keep up with the hand.
+    pub joints: [Vec3; 21],
     /// Palm center in the image as the frame gave it (mirrored for a live
     /// source), normalized: where the hand is on screen.
     pub in_image: Vec2,
@@ -266,6 +269,11 @@ const ROTATION_SMOOTHING: OneEuro = OneEuro {
     d_cutoff: 1.0,
 };
 
+/// How slowly a hand's bone lengths follow the tracker (seconds). The model
+/// reads the same hand several centimeters bigger or smaller from frame to
+/// frame; real bones don't change, so they're averaged over seconds.
+const BONE_LENGTH_TAU_S: f32 = 2.0;
+
 /// A hand in a new frame continues a track only if its palm moved less than
 /// this in the image (image widths) since the track last saw it: room for a
 /// fast flick (at arm's length, about 25 cm in a frame), while a hand that
@@ -289,6 +297,8 @@ struct Track {
     /// ...and z alone.
     depth: Vec3Filter,
     rotation: QuatFilter,
+    /// Each landmark's distance from its parent, averaged; `None` until seen.
+    bones: Option<[f32; 21]>,
 }
 
 impl Track {
@@ -304,7 +314,32 @@ impl Track {
             across: Vec3Filter::new(POSITION_SMOOTHING),
             depth: Vec3Filter::new(DEPTH_SMOOTHING),
             rotation: QuatFilter::new(ROTATION_SMOOTHING),
+            bones: None,
         }
+    }
+
+    /// `hand`'s landmarks with each bone at its averaged length, in camera
+    /// axes, around an arbitrary origin.
+    fn steady_shape(&mut self, hand: &Hand, dt: f32) -> [Vec3; 21] {
+        let raw: [f32; 21] = std::array::from_fn(|i| {
+            hand.world_in_camera(i)
+                .distance(hand.world_in_camera(landmark::PARENT[i]))
+        });
+        let keep = (-dt / BONE_LENGTH_TAU_S).exp();
+        let bones = match self.bones {
+            Some(old) => std::array::from_fn(|i| old[i] * keep + raw[i] * (1.0 - keep)),
+            None => raw,
+        };
+        self.bones = Some(bones);
+        // Parents always come before their children.
+        let mut shape = [Vec3::ZERO; 21];
+        for i in 1..21 {
+            let parent = landmark::PARENT[i];
+            let along =
+                (hand.world_in_camera(i) - hand.world_in_camera(parent)).normalize_or_zero();
+            shape[i] = shape[parent] + along * bones[i];
+        }
+        shape
     }
 
     fn smoothing_starts_over(&mut self) {
@@ -436,11 +471,16 @@ impl HandStateEstimator {
         let rotation = self.camera.tilt * rotation;
         let across = track.across.filter(palm.with_z(0.0), dt);
         let depth = track.depth.filter(Vec3::Z * palm.z, dt);
+        let position = across.with_z(depth.z);
+        let shape = track.steady_shape(hand, dt);
+        let palm_offset =
+            landmark::PALM.iter().map(|&i| shape[i]).sum::<Vec3>() / landmark::PALM.len() as f32;
         Some(HandState {
             id: track.id,
             in_image: hand.palm_in_image(),
             handedness: hand.handedness,
-            position: across.with_z(depth.z),
+            position,
+            joints: std::array::from_fn(|i| position + self.camera.tilt * (shape[i] - palm_offset)),
             rotation: track.rotation.filter(rotation, dt),
             pinching: track.pinching,
             fist: track.fist,
