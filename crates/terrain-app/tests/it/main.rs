@@ -11,6 +11,7 @@ mod grab;
 mod materials;
 mod overlay_pointer;
 mod physics;
+mod phantom;
 mod physics_menu;
 mod scene;
 mod skeleton;

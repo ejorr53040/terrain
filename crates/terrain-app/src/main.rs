@@ -19,7 +19,8 @@ use std::path::PathBuf;
 use bevy::prelude::*;
 use terrain_app::{
     Arena, CUBE_STARTS, CursorPlugin, DEFAULT_CAMERA, GrabPlugin, Grabbable, Library, Material,
-    Materials, PreviewPlugin, SCENE_CAMERA_AT, Selection, Shape, Tool, load_camera, start_tracking,
+    Materials, PhantomLookPlugin, PreviewPlugin, SCENE_CAMERA_AT, Selection, Shape, Tool,
+    load_camera, start_tracking,
 };
 use terrain_hands::{HandSource, ReplaySource};
 
@@ -73,6 +74,7 @@ fn main() -> AppExit {
         ))
         .add_plugins((
             CursorPlugin,
+            PhantomLookPlugin,
             PreviewPlugin::new(tracking),
             overlay::OverlayPlugin,
         ))

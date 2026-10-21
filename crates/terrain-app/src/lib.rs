@@ -4,6 +4,7 @@ mod build;
 mod calibration;
 mod cursor;
 mod materials;
+mod phantom;
 mod preview;
 mod settings;
 mod shape;
@@ -23,6 +24,7 @@ pub use build::{OverlayArea, OverlayOpen, OverlayPointer, Placed, Selection};
 pub use calibration::{CALIBRATION_DISTANCE_M, Calibration, load_camera};
 pub use cursor::CursorPlugin;
 pub use materials::{Material, Materials, Preset};
+pub use phantom::{PHANTOM_ANCHOR, PHANTOM_HOME, PhantomHand, PhantomLookPlugin, phantom_joint};
 pub use preview::{DEFAULT_CAMERA, PreviewPlugin, start_tracking};
 pub use settings::PhysicsSettings;
 pub use shape::Shape;
@@ -174,6 +176,7 @@ impl Plugin for GrabPlugin {
         .init_resource::<Library>()
         .init_resource::<Requests>()
         .init_resource::<PhysicsSettings>()
+        .init_resource::<phantom::PhantomHome>()
         // No gravity and no momentum: things only move while held or shoved.
         .add_plugins(PhysicsPlugins::default())
         .insert_resource(Gravity(Vec3::ZERO))
@@ -190,6 +193,7 @@ impl Plugin for GrabPlugin {
                 fit_colliders,
                 reset,
                 sync_cursors,
+                phantom::sync_phantoms,
                 drive_grab,
                 build::hot_edge,
                 build::point_at_overlay,
