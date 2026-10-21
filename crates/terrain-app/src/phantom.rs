@@ -1,19 +1,13 @@
 //! Phantom hands: each tracked hand appears in the cube world as a full
-//! hand, true to size, moving one to one with the real one, as if the user
-//! were reaching in.
+//! hand, true to size, where the user's hand really is, as if the scene
+//! camera were the webcam: under the hand's pointer on screen, as far from
+//! the scene camera as the palm is from the webcam.
 
+use avian3d::prelude::*;
 use bevy::prelude::*;
 use terrain_hands::{HandState, Handedness, landmark};
 
-use crate::Hands;
-
-/// The point in front of the camera (the user's level frame, meters) that
-/// puts a hand at `PHANTOM_ANCHOR`; `H` moves it to wherever the hand is.
-pub const PHANTOM_HOME: Vec3 = Vec3::new(0.0, 0.0, 0.6);
-
-/// Where a hand at `PHANTOM_HOME` appears in the scene: just in front of the
-/// starting row of cubes, so reaching forward reaches them.
-pub const PHANTOM_ANCHOR: Vec3 = Vec3::new(0.0, 0.05, 0.15);
+use crate::{Grab, Hands, SceneCamera, Screen};
 
 /// The WebXR hand joints a phantom is posed by, in order: the joint names of
 /// the WebXR Hand Input spec and of the bundled hand models.
@@ -56,24 +50,139 @@ pub struct PhantomHand {
     /// The hand it follows.
     pub id: u32,
     pub handedness: Handedness,
+    /// Palm center in the scene.
+    pub palm: Vec3,
     /// Each `phantom_joint::NAMES` joint's pose in the scene, WebXR style:
     /// -Z down its bone toward the fingertip, +Y out of the back of the hand.
     pub joints: [Transform; 25],
 }
 
-/// The real-world point phantoms are placed relative to; see `PHANTOM_HOME`.
-#[derive(Resource)]
-pub(crate) struct PhantomHome {
-    at: Vec3,
-    /// `H` was pressed: the next frame's first hand becomes home.
+/// How much farther from the scene camera phantoms sit than the real hands
+/// are from the webcam: 0 until `H` brings a near hand out to the cubes.
+#[derive(Resource, Default)]
+pub(crate) struct PhantomReach {
+    extra: f32,
+    /// `H` was pressed: the next frame's first hand moves out to the cubes.
     recentre: bool,
 }
 
-impl Default for PhantomHome {
-    fn default() -> Self {
-        Self {
-            at: PHANTOM_HOME,
-            recentre: false,
+/// The capsules a phantom shoves things with: (joint, joint, radius in
+/// meters) along each bone of `phantom_joint::NAMES`. Each finger's
+/// metacarpal runs from the wrist, so the palm is covered too.
+const BONES: [(usize, usize, f32); 24] = [
+    (0, 1, 0.012),
+    (1, 2, 0.011),
+    (2, 3, 0.010),
+    (3, 4, 0.009),
+    (0, 5, 0.012),
+    (5, 6, 0.012),
+    (6, 7, 0.009),
+    (7, 8, 0.008),
+    (8, 9, 0.007),
+    (0, 10, 0.012),
+    (10, 11, 0.012),
+    (11, 12, 0.009),
+    (12, 13, 0.008),
+    (13, 14, 0.007),
+    (0, 15, 0.012),
+    (15, 16, 0.012),
+    (16, 17, 0.009),
+    (17, 18, 0.008),
+    (18, 19, 0.007),
+    (0, 20, 0.012),
+    (20, 21, 0.012),
+    (21, 22, 0.008),
+    (22, 23, 0.007),
+    (23, 24, 0.006),
+];
+
+/// A bone this far from where its hand now has it jumps there rather than
+/// sweeping through everything between (meters).
+const BONE_JUMP_M: f32 = 0.2;
+
+/// One bone of a phantom: a solid capsule that follows its joints and
+/// shoves what it meets, as a child of its `PhantomHand`.
+#[derive(Component)]
+pub(crate) struct PhantomBone {
+    /// Which of `BONES`.
+    bone: usize,
+    /// The capsule's length now; it's rebuilt when the bone's changes.
+    length: f32,
+}
+
+/// Where bone `bone` of a hand with these joints sits: its middle, turned
+/// so its local Y runs along it; and its length.
+fn bone_pose(joints: &[Transform; 25], bone: usize) -> (Transform, f32) {
+    let (a, b, _) = BONES[bone];
+    let (a, b) = (joints[a].translation, joints[b].translation);
+    let along = b - a;
+    let turn = Quat::from_rotation_arc(Vec3::Y, along.normalize_or(Vec3::Y));
+    (
+        Transform::from_translation(a.midpoint(b)).with_rotation(turn),
+        along.length(),
+    )
+}
+
+fn bone_body(joints: &[Transform; 25], bone: usize) -> impl Bundle {
+    let (at, length) = bone_pose(joints, bone);
+    (
+        PhantomBone { bone, length },
+        RigidBody::Kinematic,
+        Collider::capsule(BONES[bone].2, length),
+        at,
+    )
+}
+
+/// Moves each phantom bone to where its hand now has it, by velocity so
+/// what it meets is shoved rather than overlapped. A hand holding something
+/// by a pinch passes through things, so it doesn't shove what it carries.
+pub(crate) fn drive_bones(
+    mut commands: Commands,
+    time: Res<Time<Fixed>>,
+    grab: Res<Grab>,
+    phantoms: Query<(&PhantomHand, &Children)>,
+    mut bones: Query<(
+        Entity,
+        Has<Sensor>,
+        &mut PhantomBone,
+        &mut Transform,
+        &mut Collider,
+        &mut LinearVelocity,
+        &mut AngularVelocity,
+    )>,
+) {
+    let dt = time.delta_secs().max(1e-3);
+    for (phantom, children) in &phantoms {
+        let holding = grab.held.iter().any(|held| held.by(phantom.id));
+        for &child in children {
+            let Ok((entity, sensor, mut bone, mut at, mut collider, mut linear, mut angular)) =
+                bones.get_mut(child)
+            else {
+                continue;
+            };
+            if holding && !sensor {
+                commands.entity(entity).insert(Sensor);
+            } else if !holding && sensor {
+                commands.entity(entity).remove::<Sensor>();
+            }
+            let (target, length) = bone_pose(&phantom.joints, bone.bone);
+            if (length - bone.length).abs() > 0.002 {
+                bone.length = length;
+                *collider = Collider::capsule(BONES[bone.bone].2, length);
+            }
+            if at.translation.distance(target.translation) > BONE_JUMP_M {
+                *at = target;
+                linear.0 = Vec3::ZERO;
+                angular.0 = Vec3::ZERO;
+                continue;
+            }
+            linear.0 = (target.translation - at.translation) / dt;
+            // The short way round to the target's turn.
+            let mut turn = target.rotation * at.rotation.inverse();
+            if turn.w < 0.0 {
+                turn = -turn;
+            }
+            angular.0 = turn.to_scaled_axis() / dt;
         }
     }
 }
@@ -87,44 +196,63 @@ pub(crate) fn sync_phantoms(
     mut commands: Commands,
     hands: Res<Hands>,
     keys: Res<ButtonInput<KeyCode>>,
-    mut home: ResMut<PhantomHome>,
+    mut reach: ResMut<PhantomReach>,
+    scene_camera: SceneCamera,
     mut phantoms: Query<(Entity, &mut PhantomHand)>,
 ) {
     if keys.just_pressed(KeyCode::KeyH) {
-        home.recentre = true;
+        reach.recentre = true;
     }
     let Some(frame) = &hands.fresh else {
         return;
     };
-    if home.recentre
+    let (Some(screen), Ok((camera, _))) = (Screen::of(&scene_camera), scene_camera.single()) else {
+        return;
+    };
+    let eye = camera.translation;
+    if reach.recentre
         && let Some(hand) = frame.hands.first()
     {
-        home.at = hand.position;
-        home.recentre = false;
+        // The cube row is around the point the scene camera looks at.
+        reach.extra = eye.length() - hand.position.length();
+        reach.recentre = false;
     }
+    let phantom_of = |hand: &HandState| {
+        let along = screen.sight_line(hand.in_image)?;
+        let palm = eye + along * (hand.position.length() + reach.extra);
+        let joints = hand.joints.map(|j| palm + (j - hand.position));
+        Some(PhantomHand {
+            id: hand.id,
+            handedness: hand.handedness,
+            palm,
+            joints: posed(&joints, hand.handedness),
+        })
+    };
     for (entity, mut phantom) in &mut phantoms {
         match frame.hands.iter().find(|h| h.id == phantom.id) {
-            Some(hand) => *phantom = phantom_of(hand, home.at),
+            Some(hand) => {
+                if let Some(moved) = phantom_of(hand) {
+                    *phantom = moved;
+                }
+            }
             None => commands.entity(entity).despawn(),
         }
     }
     for hand in &frame.hands {
-        if phantoms.iter().all(|(_, phantom)| phantom.id != hand.id) {
-            commands.spawn((
-                phantom_of(hand, home.at),
-                Transform::IDENTITY,
-                Visibility::default(),
-            ));
+        if phantoms.iter().all(|(_, phantom)| phantom.id != hand.id)
+            && let Some(phantom) = phantom_of(hand)
+        {
+            let bones: Vec<_> = (0..BONES.len())
+                .map(|bone| bone_body(&phantom.joints, bone))
+                .collect();
+            commands
+                .spawn((phantom, Transform::IDENTITY, Visibility::default()))
+                .with_children(|hand| {
+                    for bone in bones {
+                        hand.spawn(bone);
+                    }
+                });
         }
-    }
-}
-
-fn phantom_of(hand: &HandState, home: Vec3) -> PhantomHand {
-    let joints = hand.joints.map(|j| PHANTOM_ANCHOR + (j - home));
-    PhantomHand {
-        id: hand.id,
-        handedness: hand.handedness,
-        joints: posed(&joints, hand.handedness),
     }
 }
 

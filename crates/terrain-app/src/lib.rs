@@ -24,7 +24,7 @@ pub use build::{OverlayArea, OverlayOpen, OverlayPointer, Placed, Selection};
 pub use calibration::{CALIBRATION_DISTANCE_M, Calibration, load_camera};
 pub use cursor::CursorPlugin;
 pub use materials::{Material, Materials, Preset};
-pub use phantom::{PHANTOM_ANCHOR, PHANTOM_HOME, PhantomHand, PhantomLookPlugin, phantom_joint};
+pub use phantom::{PhantomHand, PhantomLookPlugin, phantom_joint};
 pub use preview::{DEFAULT_CAMERA, PreviewPlugin, start_tracking};
 pub use settings::PhysicsSettings;
 pub use shape::Shape;
@@ -176,11 +176,11 @@ impl Plugin for GrabPlugin {
         .init_resource::<Library>()
         .init_resource::<Requests>()
         .init_resource::<PhysicsSettings>()
-        .init_resource::<phantom::PhantomHome>()
+        .init_resource::<phantom::PhantomReach>()
         // No gravity and no momentum: things only move while held or shoved.
         .add_plugins(PhysicsPlugins::default())
         .insert_resource(Gravity(Vec3::ZERO))
-        .add_systems(FixedUpdate, steer)
+        .add_systems(FixedUpdate, (steer, phantom::drive_bones))
         // Before the frame's physics ticks, so a step or a pause counts this frame.
         .add_systems(PreUpdate, settings::apply_physics)
         .add_systems(
@@ -264,6 +264,11 @@ struct Second {
 const STRETCH_MIN: f32 = 0.03;
 
 impl Held {
+    /// Whether hand `id` is holding this, as the first or the second hand.
+    pub(crate) fn by(&self, id: u32) -> bool {
+        self.hand.id == id || self.second.as_ref().is_some_and(|s| s.hand.id == id)
+    }
+
     /// Carries on from where the entity is now, measuring `hand`'s motion from here.
     fn reclutch(&mut self, hand: &HandState, screen: Option<&Screen>) {
         self.hand = *hand;
@@ -515,6 +520,16 @@ impl Screen {
                 .inverse()
                 .project_point3(ndc.extend(clip.z / clip.w))
         })
+    }
+
+    /// Which way the line of sight through `in_view` runs from the camera.
+    pub(crate) fn sight_line(&self, in_view: Vec2) -> Option<Vec3> {
+        let world_from_clip = self.clip_from_world.inverse();
+        let ndc = self.pointing(in_view) / Vec2::new(self.aspect, 1.0);
+        // Two depths in front of the camera, finite under Bevy's reversed-z projection.
+        let near = world_from_clip.project_point3(ndc.extend(1.0));
+        let far = world_from_clip.project_point3(ndc.extend(0.5));
+        (far - near).try_normalize()
     }
 
     /// Where the line of sight through `in_view` meets the plane `z = 0`,
