@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/terrain-hands", "crates/terrain-app", "crates/terrain-desktop", "crates/terrain-gestures", "crates/terrain-blocks"]
+members = ["crates/terrain-hands", "crates/terrain-app", "crates/terrain-desktop", "crates/terrain-gestures", "crates/terrain-blocks", "crates/terrain-grid"]
 
 [workspace.package]
 edition = "2024"
@@ -9,6 +9,7 @@ license = "MIT OR Apache-2.0"
 [workspace.dependencies]
 terrain-hands = { path = "crates/terrain-hands" }
 terrain-gestures = { path = "crates/terrain-gestures" }
+terrain-grid = { path = "crates/terrain-grid" }
 bevy = "0.19"
 avian3d = { version = "0.7", default-features = false, features = ["3d", "f32", "parry-f32", "parallel"] }
 serde = { version = "1", features = ["derive"] }

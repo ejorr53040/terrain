@@ -9,9 +9,9 @@ use bevy::{prelude::*, window::PrimaryWindow};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    Arena, Grabbable, HandCursor, Material, Materials, Placed, SceneCamera, Screen, Selection,
-    Shape,
-    build::{OverlayArea, cell_of, cells, cursors, middle_of, taken},
+    Arena, Footprint, Grabbable, HandCursor, Material, Materials, Placed, SceneCamera, Screen,
+    Selection, Shape,
+    build::{OverlayArea, cursors, taken},
 };
 
 /// A named build: shapes on grid cells, loose (not glued) once placed.
@@ -269,28 +269,23 @@ pub(crate) fn use_templates(
         let at = Screen::of(&scene_camera)
             .and_then(|s| s.on_middle_plane(cursor))
             .unwrap_or(Vec3::ZERO);
-        let n = cells(&arena);
+        let grid = arena.grid();
+        let n = arena.all_cells().size;
         // Moved in from the walls as far as the template needs to fit, if it can.
         let offsets = template.shapes.iter().map(|p| IVec3::from(p.cell));
         let lowest = offsets.clone().fold(IVec3::MAX, IVec3::min);
         let highest = offsets.fold(IVec3::MIN, IVec3::max);
-        let anchor = cell_of(&arena, at)
-            .min(n - IVec3::ONE - highest)
-            .max(-lowest);
-        let taken_at: Vec<Vec3> = shapes.iter().map(|(_, t, ..)| t.translation).collect();
-        let places: Vec<Option<Vec3>> = template
+        let anchor = grid.cell_of(at).min(n - IVec3::ONE - highest).max(-lowest);
+        let taken_at = taken(&grid, shapes.iter().map(|(_, t, ..)| t.translation));
+        let places: Vec<Footprint> = template
             .shapes
             .iter()
-            .map(|part| {
-                let cell = anchor + IVec3::from(part.cell);
-                let inside = cell.cmpge(IVec3::ZERO).all() && cell.cmplt(n).all();
-                let at = middle_of(&arena, cell);
-                (inside && !taken(&arena, at, &taken_at)).then_some(at)
-            })
+            .map(|part| Footprint::cell(anchor + IVec3::from(part.cell)))
             .collect();
         // All or nothing: no half-stamped builds.
-        if taken_at.len() + places.len() <= arena.cap && places.iter().all(Option::is_some) {
-            for (part, at) in template.shapes.iter().zip(places.into_iter().flatten()) {
+        if taken_at.len() + places.len() <= arena.cap && grid.fits_all(&places, &taken_at) {
+            for (part, place) in template.shapes.iter().zip(places) {
+                let at = grid.middle_of(place);
                 commands.spawn((
                     Grabbable,
                     Placed,

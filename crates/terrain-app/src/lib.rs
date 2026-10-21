@@ -27,6 +27,7 @@ pub use preview::{DEFAULT_CAMERA, PreviewPlugin, start_tracking};
 pub use settings::PhysicsSettings;
 pub use shape::Shape;
 pub use templates::{Library, Part, Requests, Template};
+pub use terrain_grid::{Footprint, Grid};
 pub use tools::Tool;
 
 /// Hand motion is amplified by this much when applied to a grabbed entity
@@ -69,6 +70,28 @@ impl Arena {
     /// Arena's shallowest side, so it can still turn a little in there.
     pub fn longest(&self) -> f32 {
         (self.max - self.min).min_element() - self.cell / 2.0
+    }
+
+    /// Its grid: whole cells from the `min` corner, none past the walls.
+    pub fn grid(&self) -> Grid {
+        Grid {
+            origin: self.min,
+            cell: self.cell,
+            bounds: Some(
+                ((self.max - self.min) / self.cell)
+                    .floor()
+                    .as_ivec3()
+                    .max(IVec3::ONE),
+            ),
+        }
+    }
+
+    /// Every cell of the grid.
+    pub fn all_cells(&self) -> Footprint {
+        Footprint {
+            at: IVec3::ZERO,
+            size: self.grid().bounds.unwrap(),
+        }
     }
 }
 

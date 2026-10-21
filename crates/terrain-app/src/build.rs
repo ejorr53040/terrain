@@ -7,7 +7,9 @@ use std::time::Duration;
 use bevy::{ecs::entity_disabling::Disabled, prelude::*, window::PrimaryWindow};
 use bevy_egui::egui;
 
-use crate::{Arena, Grab, Grabbable, HandCursor, Material, SceneCamera, Screen, Shape};
+use crate::{
+    Arena, Footprint, Grab, Grabbable, Grid, HandCursor, Material, SceneCamera, Screen, Shape,
+};
 
 /// The shape edits act on: the one under a cursor, else the one grabbed last.
 #[derive(Resource, Default, Debug)]
@@ -237,32 +239,10 @@ pub(crate) fn select(
     selection.0 = hovered.or(grabbed).or(kept);
 }
 
-/// The grid cell `at` is in, kept inside the Arena.
-pub(crate) fn cell_of(arena: &Arena, at: Vec3) -> IVec3 {
-    ((at - arena.min) / arena.cell)
-        .floor()
-        .as_ivec3()
-        .clamp(IVec3::ZERO, cells(arena) - IVec3::ONE)
-}
-
-/// How many whole cells fit along each side.
-pub(crate) fn cells(arena: &Arena) -> IVec3 {
-    ((arena.max - arena.min) / arena.cell)
-        .floor()
-        .as_ivec3()
-        .max(IVec3::ONE)
-}
-
-pub(crate) fn middle_of(arena: &Arena, cell: IVec3) -> Vec3 {
-    arena.min + (cell.as_vec3() + 0.5) * arena.cell
-}
-
-/// Whether a shape placed at `at` would start inside one already there.
+/// Where the shapes at `shapes` already are on the grid.
 // ponytail: treats every shape as one cell big; a stretched shape can still be overlapped.
-pub(crate) fn taken(arena: &Arena, at: Vec3, shapes: &[Vec3]) -> bool {
-    shapes
-        .iter()
-        .any(|s| (*s - at).abs().max_element() < arena.cell - 1e-3)
+pub(crate) fn taken(grid: &Grid, shapes: impl IntoIterator<Item = Vec3>) -> Vec<Footprint> {
+    shapes.into_iter().map(|at| grid.around(at)).collect()
 }
 
 /// `N`, `Delete` and `D`.
@@ -279,7 +259,8 @@ pub(crate) fn edit(
     shapes: Query<(Entity, &Transform, &Shape, Has<Placed>, &Material), With<Grabbable>>,
     scene_camera: SceneCamera,
 ) {
-    let taken_at: Vec<Vec3> = shapes.iter().map(|(_, t, ..)| t.translation).collect();
+    let grid = arena.grid();
+    let taken_at = taken(&grid, shapes.iter().map(|(_, t, ..)| t.translation));
     let full = taken_at.len() >= arena.cap;
     if keys.just_pressed(KeyCode::KeyN) && !full {
         // The first cursor, else the middle of the view.
@@ -290,8 +271,9 @@ pub(crate) fn edit(
         let at = Screen::of(&scene_camera)
             .and_then(|s| s.on_middle_plane(cursor))
             .unwrap_or(Vec3::ZERO);
-        let at = middle_of(&arena, cell_of(&arena, at));
-        if !taken(&arena, at, &taken_at) {
+        let place = Footprint::cell(grid.cell_of(at));
+        if grid.fits_all(&[place], &taken_at) {
+            let at = grid.middle_of(place);
             commands.spawn((Grabbable, Placed, Transform::from_translation(at)));
         }
     }
@@ -301,16 +283,13 @@ pub(crate) fn edit(
         return;
     };
     if keys.just_pressed(KeyCode::KeyD) && !full {
-        let n = cells(&arena);
-        let free = (0..n.x)
-            .flat_map(|x| (0..n.y).flat_map(move |y| (0..n.z).map(move |z| IVec3::new(x, y, z))))
-            .map(|c| middle_of(&arena, c))
-            .filter(|&at| !taken(&arena, at, &taken_at))
-            .min_by(|a, b| {
-                a.distance(transform.translation)
-                    .total_cmp(&b.distance(transform.translation))
-            });
-        if let Some(at) = free {
+        let free = grid.nearest_free(
+            IVec3::ONE,
+            transform.translation,
+            &taken_at,
+            arena.all_cells(),
+        );
+        if let Some(at) = free.map(|f| grid.middle_of(f)) {
             commands.spawn((
                 Grabbable,
                 Placed,

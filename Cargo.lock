@@ -6704,6 +6704,7 @@ dependencies = [
  "ron",
  "serde",
  "serde_json",
+ "terrain-grid",
  "terrain-hands",
 ]
 
@@ -6740,6 +6741,13 @@ dependencies = [
  "ron",
  "serde",
  "terrain-hands",
+]
+
+[[package]]
+name = "terrain-grid"
+version = "0.1.0"
+dependencies = [
+ "glam",
 ]
 
 [[package]]

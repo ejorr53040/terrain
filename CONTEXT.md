@@ -4,6 +4,20 @@ Hands seen by a webcam drive things on screen: 3D objects in the app, and the re
 
 ## Language
 
+### Grid
+
+**Grid**:
+The cells both worlds place things on: the Arena's 0.15 m cells in the cube world, and rows and columns on the Blocks Canvas. A place on it is free or taken, never half-taken.
+_Avoid_: Layout, lattice
+
+**Cell**:
+One place on the Grid, counted `(x, y, z)`. The Blocks Canvas is the `z = 0` layer and has no edges. The Arena's cells stop at its walls.
+_Avoid_: Slot, tile, square
+
+**Footprint**:
+The cells a Shape or a placed Block takes up. A file block's Footprint comes from its code (rows from its lines, a fixed width), not from the user.
+_Avoid_: Bounds, size, hitbox
+
 ### Hands
 
 **Pose**:
