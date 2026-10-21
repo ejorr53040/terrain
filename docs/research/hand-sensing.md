@@ -109,6 +109,14 @@ All from the crate source, `avian3d-0.7.0/src`:
 - **IMU or glove:** a complementary filter for orientation [Mahony], or a Kalman prediction at IMU rate corrected by camera poses at 30 Hz. This is also the principled answer to the 75–100 ms lag.
 - **Rerun as a debug sink** behind a dev feature: log `HandState`, bones and contacts on a sensor-time timeline. Not a dependency of the app proper.
 
+## Answers (user, 2026-10-21)
+1. **Sensors:** Raspberry Pis, each carrying several sensors. So the seam is a network one, not just a shared in-process clock: Pi samples arrive over the LAN, and Pi and host clocks must be synced (e.g. chrony/PTP) or offset-estimated. **Not yet researched**: transport, clock sync, Pi-side software.
+2. **MANO:** not raised; WebXR MIT hand stays the path.
+3. **Mapping:** 1:1 in metres.
+4. **Contact grasp sits beside** the pinch clutch.
+5. **Throwing:** a released shape keeps the hand's momentum.
+6. **Look:** full skinned hand model straight away (skip the capsule-only view).
+
 ## Open questions for the user
 1. **Which future sensors?** A second webcam, a depth camera (RealSense/Orbbec), an IMU or glove, Ultraleap, a phone? The answer decides whether slice 6 needs only a shared clock (cameras) or also FIFO queues and MCAP (IMU).
 2. **MANO tolerance.** Is a research-only dependency ever acceptable (as an opt-in user download)? If not, the WebXR MIT hand plus closed-form rotations is the path, and HaMeR-family models stay out.
