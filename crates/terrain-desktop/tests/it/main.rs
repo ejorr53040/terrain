@@ -14,3 +14,4 @@ mod scroll;
 mod status;
 mod support;
 mod windows;
+mod zoom;
