@@ -41,6 +41,25 @@ const VEE_CURLED_REACH: f32 = 1.5;
 const VEE_OPEN_REACH: f32 = 1.6;
 const VEE_BENT_REACH: f32 = 1.45;
 
+/// A thumb tucks into the palm once its tip is this near the ring knuckle
+/// (`Hand::thumb_tuck`, palm lengths)...
+const TUCK_CLOSE: f32 = 0.55;
+/// ...and untucks once it's this far. Measured on the zoom_fingers take
+/// (2026-11-30): tucked thumbs read 0.25–0.54, open hands 0.85–1.16. In 15k
+/// frames of earlier live use no hand stayed under 0.55 with its fingers up
+/// for more than 7 frames in a row.
+const TUCK_OPEN: f32 = 0.7;
+/// A Three or Four needs index, middle and ring fingers reaching past this
+/// (1.65–1.95 on the take)...
+const FINGERS_UP_REACH: f32 = 1.55;
+/// ...and stays one until any of them drops below this.
+const FINGERS_BENT_REACH: f32 = 1.45;
+/// Its little finger reaches past this for a Four, below it for a Three.
+/// On the take: 1.67–1.81 up, 1.07–1.48 curled. Each holds on until the
+/// little finger is `LITTLE_SWITCH_GAP` past the line, so it doesn't flicker.
+const LITTLE_UP_REACH: f32 = 1.55;
+const LITTLE_SWITCH_GAP: f32 = 0.07;
+
 /// Calibration needs the hand in at least this many frames...
 const CALIBRATION_MIN_FRAMES: usize = 10;
 /// ...held this still: RMS distance of the palm from its mean (meters).
@@ -271,6 +290,11 @@ pub struct HandState {
     pub fist: bool,
     /// Index and middle fingers straight, ring and little finger curled.
     pub vee: bool,
+    /// Index, middle and ring fingers straight, the little finger curled,
+    /// the thumb tucked into the palm.
+    pub three: bool,
+    /// All four fingers straight, the thumb tucked into the palm.
+    pub four: bool,
     /// The pinch closed in this frame: it was open in the hand's last one.
     pub pinch_started: bool,
 }
@@ -326,6 +350,8 @@ struct Track {
     pinching: bool,
     fist: bool,
     vee: bool,
+    three: bool,
+    four: bool,
     /// Frames in a row a held pinch has read open.
     open_frames: u32,
     /// x and y, with z held at 0...
@@ -344,6 +370,8 @@ impl Track {
             pinching: false,
             fist: false,
             vee: false,
+            three: false,
+            four: false,
             open_frames: 0,
             across: Vec3Filter::new(POSITION_SMOOTHING),
             depth: Vec3Filter::new(DEPTH_SMOOTHING),
@@ -476,6 +504,21 @@ impl HandStateEstimator {
         } else {
             straight > VEE_STRAIGHT_REACH && curled < VEE_CURLED_REACH
         };
+        let counting = track.three || track.four;
+        let tucked = hand.thumb_tuck() < if counting { TUCK_OPEN } else { TUCK_CLOSE };
+        let up = index.min(middle).min(ring)
+            > if counting {
+                FINGERS_BENT_REACH
+            } else {
+                FINGERS_UP_REACH
+            };
+        let four_line = match (track.three, track.four) {
+            (true, _) => LITTLE_UP_REACH + LITTLE_SWITCH_GAP,
+            (_, true) => LITTLE_UP_REACH - LITTLE_SWITCH_GAP,
+            _ => LITTLE_UP_REACH,
+        };
+        track.four = tucked && up && little > four_line;
+        track.three = tucked && up && !track.four;
         let palm = self.camera.tilt * (origin + hand.palm_center_offset());
         let rotation = self.camera.tilt * rotation;
         let across = track.across.filter(palm.with_z(0.0), dt);
@@ -489,6 +532,8 @@ impl HandStateEstimator {
             pinching: track.pinching,
             fist: track.fist,
             vee: track.vee,
+            three: track.three,
+            four: track.four,
             pinch_started: track.pinching && !was_pinching,
         })
     }
