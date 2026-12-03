@@ -8,6 +8,8 @@ mod image;
 mod landmarks;
 mod live;
 mod model;
+#[allow(dead_code)]
+mod net;
 mod palm;
 mod region;
 mod smoothing;
