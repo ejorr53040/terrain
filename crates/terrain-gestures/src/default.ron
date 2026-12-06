@@ -5,7 +5,8 @@
 // pointer (Super + left button, the window manager's window drag). A Vee
 // scrolls, faster the further the hand moves from where the Vee began. Two
 // open hands brought together, then spread apart quickly, toggle full screen;
-// two Vees, dictation.
+// two Vees, dictation. Three fingers up with the thumb tucked zoom in, four
+// zoom out, from any hand.
 (
     gestures: [
         (
@@ -194,6 +195,26 @@
             parting_ms: 200,
             // Omarchy's dictation (voxtype) toggle.
             keys: [Super, Ctrl, X],
+        ),
+    ],
+    // A finger count held with the thumb tucked into the palm, by any hand,
+    // with control or not (ADR 0010). Zooming only changes the view, and no
+    // hand in earlier live use held a lookalike for 300 ms (zoom_fingers take).
+    counts: [
+        (
+            // Three fingers: zoom in. Browsers zoom the page, Excalidraw
+            // and the cube world their view.
+            pose: Three,
+            settle_ms: 300,
+            every_ms: 500,
+            keys: [Ctrl, Equal],
+        ),
+        (
+            // Four fingers: zoom out.
+            pose: Four,
+            settle_ms: 300,
+            every_ms: 500,
+            keys: [Ctrl, Minus],
         ),
     ],
 )
