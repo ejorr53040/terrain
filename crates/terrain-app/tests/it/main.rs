@@ -19,3 +19,4 @@ mod support;
 mod templates;
 mod tools;
 mod two_cubes;
+mod zoom;

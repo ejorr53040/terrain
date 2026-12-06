@@ -8,7 +8,7 @@
 mod file;
 
 pub use file::{
-    Direction, Gesture, GestureFile, Guard, Pointer, Scroll, Spread, State, Transition,
+    Count, Direction, Gesture, GestureFile, Guard, Pointer, Scroll, Spread, State, Transition,
 };
 
 use std::collections::VecDeque;
@@ -25,20 +25,40 @@ pub enum Pose {
     Fist,
     /// Index and middle fingers up, the others curled.
     Vee,
+    /// Index, middle and ring fingers up, the little finger curled, the
+    /// thumb tucked into the palm.
+    Three,
+    /// All four fingers up, the thumb tucked into the palm.
+    Four,
 }
 
 impl Pose {
     /// The Pose `hand` reads as. A fist's thumb often rests on the index
-    /// finger, so a fist can read as pinching too: the fist wins.
+    /// finger, so a fist can read as pinching too: the fist wins. A Three's
+    /// half-curled little finger can read as a Vee's: the Three wins.
     pub fn of(hand: &HandState) -> Pose {
         if hand.fist {
             Pose::Fist
         } else if hand.pinching {
             Pose::Pinch
+        } else if hand.four {
+            Pose::Four
+        } else if hand.three {
+            Pose::Three
         } else if hand.vee {
             Pose::Vee
         } else {
             Pose::Open
+        }
+    }
+
+    /// The Pose as the hand with control's gestures see it. A Count isn't a
+    /// one-hand gesture, so a Three or Four is an open hand: a pinch opening
+    /// through one still drops (ADR 0010).
+    fn one_hand(self) -> Pose {
+        match self {
+            Pose::Three | Pose::Four => Pose::Open,
+            pose => pose,
         }
     }
 }
@@ -77,6 +97,9 @@ pub enum Button {
     ArrowDown,
     /// The X key: with Super + Ctrl, Omarchy's dictation toggle.
     X,
+    /// The = and - keys: with Ctrl, zoom in and out.
+    Equal,
+    Minus,
 }
 
 /// A tracked hand, as the engine sees it.
@@ -179,6 +202,8 @@ pub struct Engine {
     active: Option<Active>,
     /// How far along each of the file's Spreads is.
     spreads: Vec<Arming>,
+    /// The hand holding each of the file's Counts, if one is.
+    counts: Vec<Option<Counting>>,
     /// Where the pointer was last sent and what it's doing, if it's been
     /// sent since control was taken.
     shown: Option<(Vec2, Shown)>,
@@ -205,6 +230,16 @@ struct Arming {
     parted_ms: u64,
 }
 
+/// A hand holding a Count's Pose.
+#[derive(Clone, Copy, Debug)]
+struct Counting {
+    id: u32,
+    /// Since when it has held the Pose (ms).
+    since: u64,
+    /// When the chord last fired for this hold (ms).
+    fired_at: Option<u64>,
+}
+
 impl Arming {
     /// Palms near, together or just parted: a pinch here is the palms
     /// meeting, not a gesture of the hand with control.
@@ -217,6 +252,7 @@ impl Engine {
     pub fn new(gestures: GestureFile) -> Self {
         Self {
             spreads: vec![Arming::default(); gestures.spreads.len()],
+            counts: vec![None; gestures.counts.len()],
             gestures,
             control: Control::Free,
             last_seen_ms: 0,
@@ -250,6 +286,34 @@ impl Engine {
         // already blocks a Spread.
         let mut actions = self.one_hand(hands, t_ms);
         actions.extend(self.spreads(hands, t_ms));
+        actions.extend(self.counts(hands, t_ms));
+        actions
+    }
+
+    /// The key chords of the Counts any hand holds: once settled, then
+    /// again every `every_ms`. A frame out of the Pose starts it over.
+    fn counts(&mut self, hands: &[Hand], t_ms: u64) -> Vec<Action> {
+        let mut actions = Vec::new();
+        for (c, counting) in self.gestures.counts.iter().zip(&mut self.counts) {
+            let held = |id: u32| hands.iter().any(|h| h.id == id && h.pose == c.pose);
+            if !counting.is_some_and(|k| held(k.id)) {
+                *counting = hands.iter().find(|h| h.pose == c.pose).map(|h| Counting {
+                    id: h.id,
+                    since: t_ms,
+                    fired_at: None,
+                });
+            }
+            let Some(k) = counting else { continue };
+            let due = match k.fired_at {
+                None => t_ms.saturating_sub(k.since) >= c.settle_ms,
+                Some(at) => t_ms.saturating_sub(at) >= c.every_ms,
+            };
+            if due {
+                k.fired_at = Some(t_ms);
+                actions.extend(c.keys.iter().map(|&b| Action::Press(b)));
+                actions.extend(c.keys.iter().rev().map(|&b| Action::Release(b)));
+            }
+        }
         actions
     }
 
@@ -339,7 +403,7 @@ impl Engine {
         let dt_ms = t_ms.saturating_sub(self.last_seen_ms);
         self.last_seen_ms = t_ms;
         let in_reach = in_reach(hand.in_view);
-        if hand.pose == Pose::Open && self.active.is_none() && !in_reach {
+        if hand.pose.one_hand() == Pose::Open && self.active.is_none() && !in_reach {
             let since = *self.outside_since.get_or_insert(t_ms);
             if t_ms.saturating_sub(since) >= DISENGAGE_MS {
                 return self.let_go();
@@ -352,7 +416,7 @@ impl Engine {
         let pose = if self.active.is_none() && !in_reach {
             Pose::Open
         } else {
-            hand.pose
+            hand.pose.one_hand()
         };
         if pose != self.pose.0 {
             self.pose = (pose, t_ms);
@@ -534,7 +598,7 @@ impl Engine {
 
     /// Hands control to a hand held open in the Reach long enough.
     fn raise(&mut self, hands: &[Hand], t_ms: u64) {
-        let raised = |h: &&Hand| h.pose == Pose::Open && in_reach(h.in_view);
+        let raised = |h: &&Hand| h.pose.one_hand() == Pose::Open && in_reach(h.in_view);
         if let Control::Raising { id, since } = self.control
             && hands.iter().filter(raised).any(|h| h.id == id)
         {

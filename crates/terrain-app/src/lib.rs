@@ -37,6 +37,31 @@ pub use tools::Tool;
 /// Where the scene camera sits; it looks at the origin.
 pub const SCENE_CAMERA_AT: Vec3 = Vec3::new(0.0, 0.25, 1.2);
 
+/// Each press of = (Ctrl + = from three tucked fingers) brings the camera
+/// this much of the way nearer the origin; - takes it back as far.
+const ZOOM_STEP: f32 = 0.9;
+/// The camera stays this near and far from the origin (meters).
+const ZOOM_NEAREST: f32 = 0.3;
+const ZOOM_FARTHEST: f32 = 5.0;
+
+/// = and - zoom the view: the camera steps along its line to the origin it
+/// looks at.
+fn zoom_view(
+    keys: Res<ButtonInput<KeyCode>>,
+    mut cameras: Query<&mut Transform, (With<Camera3d>, Without<Grabbable>)>,
+) {
+    let by = if keys.just_pressed(KeyCode::Equal) {
+        ZOOM_STEP
+    } else if keys.just_pressed(KeyCode::Minus) {
+        1.0 / ZOOM_STEP
+    } else {
+        return;
+    };
+    for mut camera in &mut cameras {
+        camera.translation = (camera.translation * by).clamp_length(ZOOM_NEAREST, ZOOM_FARTHEST);
+    }
+}
+
 /// How wide each cube is, in meters.
 pub const CUBE_SIZE: f32 = 0.15;
 
@@ -199,6 +224,7 @@ impl Plugin for GrabPlugin {
         .add_systems(FixedUpdate, grab::steer)
         // Before the frame's physics ticks, so a step or a pause counts this frame.
         .add_systems(PreUpdate, settings::apply_physics)
+        .add_systems(Update, zoom_view)
         .add_systems(
             Update,
             (

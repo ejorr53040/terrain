@@ -15,7 +15,7 @@ The pose with the index and middle fingers extended and the others curled. It is
 _Avoid_: Two-finger, Two, peace sign
 
 **Finger count**:
-The poses One (index finger), Vee, Three (index, middle, ring) and Four (all but the thumb), held up to pick something by number.
+The poses One (index finger), Vee, Three (index, middle, ring) and Four (all but the thumb), held up to pick something by number. Three and Four count only with the thumb tucked into the palm, so an open hand is never a Four.
 _Avoid_: Number pose, digits
 
 **Pose example**:
@@ -43,7 +43,7 @@ Two fists brought together. Like a Spread, it needs no Engagement and sends only
 _Avoid_: Fist bump, punch, knock
 
 **Zoom**:
-An engaged pinching hand and the other hand pinching, starting well apart, then moved apart to zoom in or together to zoom out, one step per stretch of distance. The same motion stretches a shape in the cube world.
+A Three (zoom in, Ctrl + =) or a Four (zoom out, Ctrl + -) with the thumb tucked into the palm, held by any hand, engaged or not: one step once held 300 ms, then one every 500 ms (ADR 0010). Browsers zoom the page, Excalidraw and the cube world their view. Replaced the two-hand pinch Zoom (#75), too like a Spread.
 _Avoid_: Pinch zoom, Stretch (in the desktop)
 
 **Engagement**:

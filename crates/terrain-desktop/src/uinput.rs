@@ -31,6 +31,8 @@ const BTN_MISC: u16 = 0x100;
 const BTN_LEFT: u16 = 0x110;
 const BTN_RIGHT: u16 = 0x111;
 const BTN_MIDDLE: u16 = 0x112;
+const KEY_MINUS: u16 = 12;
+const KEY_EQUAL: u16 = 13;
 const KEY_LEFTCTRL: u16 = 29;
 const KEY_F: u16 = 33;
 const KEY_H: u16 = 35;
@@ -282,6 +284,8 @@ impl VirtualDesktop {
             Button::ArrowUp => (&mut self.keyboard, KEY_UP),
             Button::ArrowDown => (&mut self.keyboard, KEY_DOWN),
             Button::X => (&mut self.keyboard, KEY_X),
+            Button::Equal => (&mut self.keyboard, KEY_EQUAL),
+            Button::Minus => (&mut self.keyboard, KEY_MINUS),
         };
         device.send(&[(EV_KEY, code, value)])
     }

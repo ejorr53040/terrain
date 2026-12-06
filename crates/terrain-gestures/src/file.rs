@@ -20,6 +20,7 @@ const DEFAULT: &str = include_str!("default.ron");
 pub struct GestureFile {
     pub gestures: Vec<Gesture>,
     pub spreads: Vec<Spread>,
+    pub counts: Vec<Count>,
 }
 
 /// A gesture file as written, before its checks.
@@ -28,6 +29,8 @@ struct Unchecked {
     gestures: Vec<Gesture>,
     #[serde(default)]
     spreads: Vec<Spread>,
+    #[serde(default)]
+    counts: Vec<Count>,
 }
 
 impl TryFrom<Unchecked> for GestureFile {
@@ -37,6 +40,7 @@ impl TryFrom<Unchecked> for GestureFile {
         let file = GestureFile {
             gestures: file.gestures,
             spreads: file.spreads,
+            counts: file.counts,
         };
         file.check()?;
         Ok(file)
@@ -64,6 +68,19 @@ pub struct Spread {
     /// Spread getting under way: the hand with control can't start any
     /// gesture, since hands read as pinching as they come together.
     pub near: f32,
+    /// The key chord it sends: pressed in order, released in reverse.
+    #[serde(deserialize_with = "keys_only")]
+    pub keys: Vec<Button>,
+}
+
+/// A finger count held by any hand, with control or not (ADR 0010): its
+/// chord fires once the Pose has been held `settle_ms`, then again every
+/// `every_ms` while it's held.
+#[derive(Clone, Debug, Deserialize)]
+pub struct Count {
+    pub pose: Pose,
+    pub settle_ms: u64,
+    pub every_ms: u64,
     /// The key chord it sends: pressed in order, released in reverse.
     #[serde(deserialize_with = "keys_only")]
     pub keys: Vec<Button>,
@@ -264,6 +281,18 @@ mod tests {
         assert!(with_keys("[Super, F]").is_ok());
         let err = with_keys("[Left]").unwrap_err();
         assert!(err.contains("mouse button Left"), "{err}");
+    }
+
+    #[test]
+    fn a_count_can_send_keys_but_never_click() {
+        let count = |keys: &str| {
+            GestureFile::parse(&format!(
+                "(gestures: [], counts: [(pose: Three, settle_ms: 300, every_ms: 500, keys: {keys})])"
+            ))
+        };
+        assert!(count("[Ctrl, Equal]").is_ok());
+        let err = count("[Right]").unwrap_err();
+        assert!(err.contains("mouse button Right"), "{err}");
     }
 
     fn pinch(states: &str) -> Result<GestureFile, String> {

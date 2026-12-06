@@ -68,6 +68,14 @@ impl Hand {
         self.world[landmark::THUMB_TIP].distance(self.world[landmark::INDEX_TIP])
     }
 
+    /// How far the thumb tip is from the ring finger's knuckle, in palm
+    /// lengths (wrist to middle knuckle). About 1 for an open hand's thumb,
+    /// about 0.4 for one tucked into the palm.
+    pub fn thumb_tuck(&self) -> f32 {
+        let palm = self.world[landmark::WRIST].distance(self.world[landmark::MIDDLE_MCP]);
+        self.world[landmark::THUMB_TIP].distance(self.world[landmark::RING_MCP]) / palm.max(1e-6)
+    }
+
     /// How far the straightest finger reaches: its tip's distance from the
     /// wrist over its knuckle's. About 1.8 for a straight finger, under 1
     /// for one folded into the palm, so under about 1.1 means a fist.
