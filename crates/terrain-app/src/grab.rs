@@ -6,7 +6,7 @@ use bevy::prelude::*;
 use terrain_hands::{FORGET_AFTER_MS, HandState};
 
 use crate::{
-    Arena, Grabbable, Hands, Material, OverlayArea, Placed, Shape, Tool,
+    Arena, Grabbable, Hands, OverlayArea, Shape,
     screen::{SceneCamera, Screen},
 };
 
@@ -28,8 +28,6 @@ const STEER_MAX_SPEED: f32 = 4.0;
 #[derive(Resource, Default)]
 pub(crate) struct Grab {
     pub(crate) held: Vec<Held>,
-    /// The entity most recently picked up.
-    pub(crate) last: Option<Entity>,
 }
 
 /// A grab in progress: what's held, by which hand, where the hand and the
@@ -84,23 +82,6 @@ fn screen_offset(screen: Option<&Screen>, at: Vec3, hand: &HandState) -> Option<
     Some(screen.project(at)? - screen.pointing(hand.in_image))
 }
 
-/// A copy still being carried off its original.
-#[derive(Component)]
-pub(crate) struct Copying;
-
-/// Makes a copy solid once it's let go.
-pub(crate) fn settle_copies(
-    mut commands: Commands,
-    grab: Res<Grab>,
-    copies: Query<Entity, With<Copying>>,
-) {
-    for entity in &copies {
-        if grab.held.iter().all(|held| held.entity != entity) {
-            commands.entity(entity).remove::<(Sensor, Copying)>();
-        }
-    }
-}
-
 /// Pushes each held entity toward its hand's target by setting its velocity,
 /// so it shoves what's in the way and is stopped by what won't move. With no
 /// gravity every other entity is stilled, so it stays where it was let go or
@@ -148,9 +129,6 @@ pub(crate) fn steer(
 /// go once the hand has been gone longer than `FORGET_AFTER_MS`.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn drive_grab(
-    mut commands: Commands,
-    tool: Res<Tool>,
-    made_of: Query<&Material>,
     mut hands: ResMut<Hands>,
     mut grab: ResMut<Grab>,
     mut grabbables: Query<(Entity, &Transform, &mut Shape), With<Grabbable>>,
@@ -298,20 +276,7 @@ pub(crate) fn drive_grab(
                 .map(|(entity, t, shape)| (entity, (t, shape)))
                 .min_by_key(|(entity, _)| *entity),
         };
-        if let Some((mut entity, (transform, shape))) = nearest {
-            // Copy grabs a new shape in the original's place; it passes through
-            // the original until let go.
-            if *tool == Tool::Copy {
-                if grabbables.iter().count() >= arena.cap {
-                    continue;
-                }
-                let material = made_of.get(entity).copied().unwrap_or_default();
-                entity = commands
-                    .spawn((
-                        Grabbable, Placed, *shape, material, *transform, Sensor, Copying,
-                    ))
-                    .id();
-            }
+        if let Some((entity, (transform, shape))) = nearest {
             // The view each camera has, at the hand's and the entity's depth,
             // so a move fills the same share of the screen as the cursor's.
             let gain = match scene_camera.single() {
@@ -327,7 +292,6 @@ pub(crate) fn drive_grab(
                 }
                 _ => Vec3::splat(GRAB_GAIN),
             };
-            grab.last = Some(entity);
             grab.held.push(Held {
                 entity,
                 hand: *hand,

@@ -1,5 +1,4 @@
-//! How the world behaves physically, as the overlay's physics section sets
-//! it: gravity, pause and step, time scale and damping.
+//! How the world behaves physically, as the notch and its keys set it: gravity, pause and step, time scale and damping.
 
 use avian3d::prelude::*;
 use bevy::prelude::*;
