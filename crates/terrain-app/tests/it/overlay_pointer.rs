@@ -2,7 +2,8 @@
 
 use crate::support::*;
 use bevy::prelude::*;
-use terrain_app::{HandCursor, OverlayArea, OverlayOpen, OverlayPointer};
+use terrain_app::{HandCursor, OverlayArea, OverlayOpen, OverlayPointer, Requests, notch_buttons};
+use terrain_hands::CameraModel;
 
 const AHEAD: Vec3 = Vec3::new(0.0, 0.0, 0.5);
 
@@ -35,15 +36,18 @@ fn a_pinch_over_the_overlay_grabs_nothing() {
     assert_near(pull_with_overlay(Some(everywhere)), Vec3::ZERO);
 }
 
-/// Where a hand `at` depth `z` puts its cursor at the view's right edge.
-fn at_right_edge(z: f32) -> Vec3 {
-    let half_w = (TestCamera::default().hfov_deg.to_radians() / 2.0).tan();
-    Vec3::new(0.485 * 2.0 * half_w * z, 0.0, z)
+/// Where a hand at depth `z` puts its cursor at the top of the view, in the middle.
+fn at_top_edge(z: f32) -> Vec3 {
+    Vec3::new(
+        0.0,
+        0.485 * CameraModel::default().view_size_at_1m().y * z,
+        z,
+    )
 }
 
-/// An open hand resting at the right edge for `ms`.
+/// An open hand resting at the top edge for `ms`.
 fn rest_at_edge(ms: u64) -> Vec<terrain_hands::HandFrame> {
-    hold(&[Pose::open(at_right_edge(0.5))], (ms / FRAME_MS) as usize)
+    hold(&[Pose::open(at_top_edge(0.5))], (ms / FRAME_MS) as usize)
 }
 
 fn open(h: &Harness) -> bool {
@@ -73,7 +77,7 @@ fn the_overlay_closes_a_second_after_the_hand_leaves_it() {
 
 #[test]
 fn a_hand_over_the_overlay_keeps_it_open() {
-    // The overlay is a panel down the right third.
+    // The notch, opened out over the right third.
     let over = Vec3::new(0.15, 0.0, 0.5);
     let mut h = Harness::new([rest_at_edge(400), hold(&[Pose::open(over)], 60)].concat());
     h.app.world_mut().resource_mut::<OverlayArea>().0 = Some(Rect::new(0.66, 0.0, 1.0, 1.0));
@@ -261,4 +265,48 @@ fn a_recorded_tap_over_the_overlay_clicks_a_button() {
     let mut h = Harness::with_source(terrain_hands::ReplaySource::from_json_file(clip).unwrap());
     h.app.world_mut().resource_mut::<OverlayArea>().0 = Some(Rect::new(0.0, 0.0, 1.0, 1.0));
     assert_eq!(clicks_on_a_button_everywhere(&mut h, 300), 1);
+}
+
+#[test]
+fn a_hand_at_the_top_corner_does_not_open_the_notch() {
+    let corner = at_top_edge(0.5) + Vec3::new(0.15, 0.0, 0.0);
+    let mut h = Harness::new(hold(&[Pose::open(corner)], 30));
+    h.run_all();
+    assert!(!open(&h), "only the middle of the top edge is hot");
+}
+
+#[test]
+fn clicking_the_gravity_button_asks_for_gravity_and_nothing_else() {
+    use bevy_egui::egui;
+    let ctx = egui::Context::default();
+    let mut requests = Requests::default();
+    let at = egui::pos2(50.0, 28.0);
+    let press = |pressed| egui::Event::PointerButton {
+        pos: at,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: Default::default(),
+    };
+    for (i, events) in [
+        vec![],
+        vec![egui::Event::PointerMoved(at), press(true)],
+        vec![press(false)],
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                egui::vec2(800.0, 600.0),
+            )),
+            time: Some(i as f64 * 0.05),
+            events,
+            ..default()
+        };
+        let mut out = ctx.run_ui(input, |ui| notch_buttons(ui, false, &mut requests));
+        out.textures_delta.clear();
+    }
+    assert!(requests.gravity);
+    assert!(!requests.calibrate && !requests.reset && !requests.preview);
 }

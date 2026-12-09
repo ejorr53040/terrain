@@ -1,10 +1,11 @@
-//! How the world behaves physically, as the overlay's physics section sets
-//! it: gravity, pause and step, time scale and damping.
+//! How the world behaves physically. Gravity is set from the notch and `G`
+//! (through `Requests`); pause and step, time scale and damping have no
+//! control in the app today.
 
 use avian3d::prelude::*;
 use bevy::prelude::*;
 
-use crate::Grabbable;
+use crate::{Grabbable, Requests};
 
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub struct PhysicsSettings {
@@ -39,11 +40,15 @@ impl Default for PhysicsSettings {
 pub(crate) fn apply_physics(
     mut commands: Commands,
     mut settings: ResMut<PhysicsSettings>,
+    mut requests: ResMut<Requests>,
     mut gravity: ResMut<Gravity>,
     mut time: ResMut<Time<Physics>>,
     shapes: Query<Entity, With<Grabbable>>,
     new: Query<Entity, Added<Grabbable>>,
 ) {
+    if std::mem::take(&mut requests.gravity) {
+        settings.gravity_on = !settings.gravity_on;
+    }
     let stepping = std::mem::take(&mut settings.bypass_change_detection().step);
     let s = &*settings;
     let wanted = if s.gravity_on {

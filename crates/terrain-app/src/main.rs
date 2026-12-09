@@ -6,16 +6,14 @@
 //!
 //! `C` calibrates the camera; the result is kept in `calibration.json` in
 //! terrain's config directory (`$XDG_CONFIG_HOME/terrain`, else
-//! `~/.config/terrain`) and loaded at start. `N` adds a box
-//! at the cursor, `Delete` removes the outlined shape, `D` copies it and `R`
-//! puts the scene back. `Tab` picks a template, `P` stamps it at the cursor
-//! and `T` saves the selection's build as one, in `templates` beside it. `O` shows the overlay: tools and the
-//! template library with search.
+//! `~/.config/terrain`) and loaded at start. `R` puts the cubes back, `G`
+//! toggles gravity and `V` the webcam preview. The notch at the top has the
+//! same four as buttons: rest a hand (or the mouse) there to open it, `O` to pin it.
 
 use bevy::prelude::*;
 use terrain_app::{
-    Arena, CUBE_STARTS, CursorPlugin, GrabPlugin, Grabbable, Library, Material, Materials,
-    OverlayPlugin, PreviewPlugin, SCENE_CAMERA_AT, Selection, Shape, Tool,
+    Arena, CUBE_STARTS, CursorPlugin, GrabPlugin, Grabbable, Material, Materials, OverlayPlugin,
+    PreviewPlugin, SCENE_CAMERA_AT, Shape,
 };
 use terrain_hands::{CameraModel, HandSource, LiveTracker, ReplaySource, capture};
 
@@ -63,21 +61,9 @@ fn main() -> AppExit {
             ..default()
         }))
         .add_plugins(grab)
-        .insert_resource(Library::load(
-            terrain_hands::config_dir().map(|dir| dir.join("templates")),
-        ))
         .add_plugins((CursorPlugin, PreviewPlugin::new(tracking), OverlayPlugin))
         .add_systems(Startup, spawn_scene)
-        .add_systems(
-            Update,
-            (
-                draw_box,
-                paint_shapes,
-                mesh_shapes,
-                outline_selection,
-                show_tool,
-            ),
-        )
+        .add_systems(Update, (draw_box, paint_shapes, mesh_shapes))
         .run()
 }
 
@@ -121,79 +107,10 @@ fn mesh_shapes(
     }
 }
 
-/// A white box just outside the selected shape.
-fn outline_selection(
-    mut gizmos: Gizmos,
-    selection: Res<Selection>,
-    shapes: Query<(&Transform, &Shape)>,
-) {
-    if let Some((t, shape)) = selection.0.and_then(|e| shapes.get(e).ok()) {
-        gizmos.cube(t.with_scale(shape.size + 0.02), Color::WHITE);
-    }
-}
-
-/// Names the active tool, bottom left.
-#[derive(Component)]
-struct ToolReadout;
-
-/// The tool, and what the selection is made of.
-fn show_tool(
-    tool: Res<Tool>,
-    selection: Res<Selection>,
-    presets: Res<Materials>,
-    library: Res<Library>,
-    made_of: Query<&Material>,
-    shapes: Query<&Shape>,
-    mut readout: Query<&mut Text, With<ToolReadout>>,
-) {
-    let value = match (*tool, selection.0.and_then(|e| shapes.get(e).ok())) {
-        (Tool::Round, Some(s)) => format!("   roundness {:.1}", s.roundness),
-        (Tool::Taper, Some(s)) => format!("   taper {:.1}", s.taper),
-        (Tool::Round | Tool::Taper, None) => "   (select a shape)".into(),
-        _ => String::new(),
-    };
-    let material = selection
-        .0
-        .and_then(|e| made_of.get(e).ok())
-        .and_then(|m| presets.presets.get(m.0))
-        .map_or(String::new(), |p| format!("   {} (M next)", p.name));
-    let template = library
-        .templates
-        .get(library.current)
-        .map_or(String::new(), |t| {
-            format!("\ntemplate {} (Tab next, P stamp, T save)", t.name)
-        });
-    let skipped = match library.errors.len() {
-        0 => String::new(),
-        n => format!("\n{n} template file(s) skipped, see log"),
-    };
-    let line = format!(
-        "{:?} tool  (1-{} pick, [ ] adjust){value}{material}{template}{skipped}",
-        *tool,
-        Tool::ALL.len()
-    );
-    for mut text in &mut readout {
-        if text.0 != line {
-            text.0 = line.clone();
-        }
-    }
-}
-
 fn spawn_scene(mut commands: Commands) {
     commands.spawn((
         Camera3d::default(),
         Transform::from_translation(SCENE_CAMERA_AT).looking_at(Vec3::ZERO, Vec3::Y),
-    ));
-    commands.spawn((
-        ToolReadout,
-        Text::new(""),
-        TextFont::from_font_size(16.0),
-        Node {
-            position_type: PositionType::Absolute,
-            bottom: px(12),
-            left: px(12),
-            ..default()
-        },
     ));
     commands.spawn((
         DirectionalLight {
