@@ -1,6 +1,5 @@
 //! The terrain scene: hands from a `HandSource` pick up and move `Grabbable` entities.
 
-mod build;
 mod calibration;
 mod cursor;
 mod grab;
@@ -11,28 +10,23 @@ mod requests;
 mod screen;
 mod settings;
 mod shape;
-mod templates;
-mod tools;
 
 use std::{path::PathBuf, sync::Mutex};
 
 use avian3d::prelude::*;
-use bevy::{ecs::entity_disabling::Disabled, prelude::*};
+use bevy::prelude::*;
 use terrain_hands::{CameraModel, HandFrame, HandSource, HandStateEstimator, TrackedHands};
 
-pub use build::{Placed, Selection};
 pub use calibration::{CALIBRATION_DISTANCE_M, Calibration};
 pub use cursor::CursorPlugin;
 pub use grab::GRAB_GAIN;
 use grab::Grab;
 pub use materials::{Material, Materials, Preset};
-pub use overlay::{OverlayArea, OverlayOpen, OverlayPlugin, OverlayPointer};
+pub use overlay::{OverlayArea, OverlayOpen, OverlayPlugin, OverlayPointer, notch_buttons};
 pub use preview::PreviewPlugin;
 pub use requests::Requests;
 pub use settings::PhysicsSettings;
 pub use shape::Shape;
-pub use templates::{Library, Part, Template};
-pub use tools::Tool;
 
 /// Where the scene camera sits; it looks at the origin.
 pub const SCENE_CAMERA_AT: Vec3 = Vec3::new(0.0, 0.25, 1.2);
@@ -71,10 +65,8 @@ pub struct Arena {
     /// Opposite corners of the walls, in scene meters.
     pub min: Vec3,
     pub max: Vec3,
-    /// The grid that placed shapes snap to, in meters.
+    /// The size of a cube, in meters.
     pub cell: f32,
-    /// The most shapes it holds, so physics stays smooth.
-    pub cap: usize,
 }
 
 impl Default for Arena {
@@ -84,7 +76,6 @@ impl Default for Arena {
             min: Vec3::new(-0.65, -0.3, -0.4),
             max: Vec3::new(0.65, 0.4, 0.2),
             cell: CUBE_SIZE,
-            cap: 64,
         }
     }
 }
@@ -94,34 +85,6 @@ impl Arena {
     /// Arena's shallowest side, so it can still turn a little in there.
     pub fn longest(&self) -> f32 {
         (self.max - self.min).min_element() - self.cell / 2.0
-    }
-
-    /// The grid cell `at` is in, kept inside the Arena.
-    pub(crate) fn cell_of(&self, at: Vec3) -> IVec3 {
-        ((at - self.min) / self.cell)
-            .floor()
-            .as_ivec3()
-            .clamp(IVec3::ZERO, self.cells() - IVec3::ONE)
-    }
-
-    /// How many whole cells fit along each side.
-    pub(crate) fn cells(&self) -> IVec3 {
-        ((self.max - self.min) / self.cell)
-            .floor()
-            .as_ivec3()
-            .max(IVec3::ONE)
-    }
-
-    pub(crate) fn middle_of(&self, cell: IVec3) -> Vec3 {
-        self.min + (cell.as_vec3() + 0.5) * self.cell
-    }
-
-    /// Whether a shape placed at `at` would start inside one of `shapes`.
-    // ponytail: treats every shape as one cell big; a stretched shape can still be overlapped.
-    pub(crate) fn taken(&self, at: Vec3, shapes: &[Vec3]) -> bool {
-        shapes
-            .iter()
-            .any(|s| (*s - at).abs().max_element() < self.cell - 1e-3)
     }
 }
 
@@ -209,13 +172,10 @@ impl Plugin for GrabPlugin {
         .init_resource::<ButtonInput<KeyCode>>()
         .init_resource::<Grab>()
         .init_resource::<Arena>()
-        .init_resource::<Selection>()
         .init_resource::<OverlayArea>()
         .init_resource::<OverlayOpen>()
         .init_resource::<OverlayPointer>()
-        .init_resource::<Tool>()
         .init_resource::<Materials>()
-        .init_resource::<Library>()
         .init_resource::<Requests>()
         .init_resource::<PhysicsSettings>()
         // No gravity and no momentum: things only move while held or shoved.
@@ -239,12 +199,7 @@ impl Plugin for GrabPlugin {
                 grab::drive_grab,
                 overlay::hot_edge,
                 overlay::point_at_overlay,
-                grab::settle_copies,
-                build::select,
-                build::edit,
-                tools::use_tools,
                 materials::apply_materials,
-                templates::use_templates,
             )
                 .chain(),
         );
@@ -314,38 +269,21 @@ fn fit_colliders(mut commands: Commands, shapes: Query<(Entity, &Shape), Changed
     }
 }
 
-/// `R` (or its button), or a fresh calibration, puts the scene back as it began: every
-/// `Grabbable` it began with where it started, deleted ones too, placed ones
-/// gone, and nothing held.
+/// `R` (or its button), or a fresh calibration, puts the scene back as it began:
+/// every `Grabbable` where it started, and nothing held.
 fn reset(
-    mut commands: Commands,
     mut requests: ResMut<Requests>,
     mut calibration: ResMut<Calibration>,
     mut grab: ResMut<Grab>,
-    mut grabbables: Query<(
-        Entity,
-        &mut Transform,
-        &mut Shape,
-        &Start,
-        Has<Placed>,
-        Has<Disabled>,
-    )>,
+    mut grabbables: Query<(&mut Transform, &mut Shape, &Start)>,
 ) {
     let calibrated = std::mem::take(&mut calibration.reset_scene);
     let asked = std::mem::take(&mut requests.reset);
     if asked || calibrated {
         grab.held.clear();
-        grab.last = None;
-        for (entity, mut transform, mut shape, start, placed, deleted) in &mut grabbables {
-            if placed {
-                commands.entity(entity).despawn();
-                continue;
-            }
+        for (mut transform, mut shape, start) in &mut grabbables {
             *transform = start.0;
             *shape = start.1;
-            if deleted {
-                commands.entity(entity).remove::<Disabled>();
-            }
         }
     }
 }

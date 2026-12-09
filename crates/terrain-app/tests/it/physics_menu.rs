@@ -1,5 +1,5 @@
-//! The physics settings the overlay edits: gravity, pause and step, time
-//! scale and damping.
+//! The physics settings: gravity from the notch and `G`; pause and step,
+//! time scale and damping have no control in the app today.
 
 use crate::support::*;
 use bevy::prelude::*;
@@ -86,4 +86,14 @@ fn damping_slows_a_fall() {
         10,
     );
     assert!(damped < 0.7 * free, "damped dropped {damped}, free {free}");
+}
+
+#[test]
+fn g_toggles_gravity_like_the_notch_button() {
+    let mut h = cube_with(|_| {});
+    let on = |h: &mut Harness| h.app.world().resource::<PhysicsSettings>().gravity_on;
+    h.press(KeyCode::KeyG).run(1);
+    assert!(on(&mut h), "G turns gravity on");
+    h.press(KeyCode::KeyG).run(1);
+    assert!(!on(&mut h), "and off again");
 }

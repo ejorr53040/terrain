@@ -1,13 +1,13 @@
-//! The overlay, a panel down the right: toggled with `O`, or opened by a
-//! hand resting on the Hot edge, and worked by a hand cursor as a mouse.
+//! The overlay, a notch at the top centre: toggled with `O`, or opened by a
+//! hand (or the mouse) resting on the Hot edge, and worked by a hand cursor as a mouse.
 
 mod panel;
 
-pub use panel::OverlayPlugin;
+pub use panel::{OverlayPlugin, notch_buttons};
 
 use std::time::Duration;
 
-use bevy::prelude::*;
+use bevy::{prelude::*, window::PrimaryWindow};
 use bevy_egui::egui;
 
 use crate::HandCursor;
@@ -35,32 +35,42 @@ impl OverlayOpen {
     }
 }
 
-/// How far across the view the Hot edge starts.
-const HOT_EDGE: f32 = 0.97;
+/// How far down from the top the Hot edge reaches, and how far it spreads
+/// either side of the middle, as fractions of the view.
+const HOT_EDGE: f32 = 0.06;
+const HOT_EDGE_HALF_WIDTH: f32 = 0.2;
 /// How long a hand rests on the Hot edge to open the overlay.
 const HOT_EDGE_OPEN: Duration = Duration::from_millis(300);
 /// How long the overlay stays open with no hand over it.
 const HOT_EDGE_CLOSE: Duration = Duration::from_secs(1);
 
-/// Opens the overlay for a hand resting on the Hot edge and closes it
-/// once no hand has been over it for a while.
+/// Opens the overlay for a hand or the mouse resting on the Hot edge (or the
+/// closed notch) and closes it once neither has been over it for a while.
 pub(crate) fn hot_edge(
     time: Res<Time>,
     hands: Query<&HandCursor>,
+    window: Query<&Window, With<PrimaryWindow>>,
     area: Res<OverlayArea>,
     mut overlay: ResMut<OverlayOpen>,
     mut on_edge_since: Local<Option<Duration>>,
     mut last_over: Local<Duration>,
 ) {
     let now = time.elapsed();
-    let on_edge = hands.iter().any(|c| c.at.x >= HOT_EDGE);
+    let mouse = window
+        .single()
+        .ok()
+        .and_then(|w| Some(w.cursor_position()? / w.size()));
+    let on_edge =
+        hands.iter().map(|c| c.at).chain(mouse).any(|at| {
+            at.y <= HOT_EDGE && (at.x - 0.5).abs() <= HOT_EDGE_HALF_WIDTH || area.covers(at)
+        });
     if !on_edge {
         *on_edge_since = None;
     } else if !overlay.open && now - *on_edge_since.get_or_insert(now) >= HOT_EDGE_OPEN {
         overlay.open = true;
         overlay.by_edge = true;
     }
-    if on_edge || hands.iter().any(|c| area.covers(c.at)) {
+    if on_edge {
         *last_over = now;
     }
     if overlay.open && overlay.by_edge && now - *last_over >= HOT_EDGE_CLOSE {

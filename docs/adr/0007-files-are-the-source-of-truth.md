@@ -1,5 +1,7 @@
 # Files are the source of truth; blocks are structure, not syntax
 
+> **Moved 2026-12-08:** terrain-blocks left terrain and is now its own repo, `code-blocks` (`~/cs/code-blocks`), which carries this decision.
+
 terrain-blocks shows a Rust crate as blocks parsed from the files on disk, and a move rewrites those files at once. Nothing else is stored apart from where file blocks sit on the canvas (the sidecar). Blocks stop at the item level (files > inline modules, `impl`s, `trait`s > items), so they show how code is organised, not what it says. This keeps git, cargo, nvim and other editors fully in charge of the code, and lets the app open any crate without importing or exporting it.
 
 ## Considered options

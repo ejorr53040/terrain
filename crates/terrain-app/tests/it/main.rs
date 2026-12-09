@@ -3,7 +3,6 @@
 
 mod arena;
 mod bounds;
-mod build;
 mod calibration;
 mod cursor;
 mod depth_rotation;
@@ -16,7 +15,5 @@ mod scene;
 mod steady;
 mod stretch;
 mod support;
-mod templates;
-mod tools;
 mod two_cubes;
 mod zoom;

@@ -68,20 +68,6 @@ fn editing_a_preset_changes_every_shape_made_of_it() {
 }
 
 #[test]
-fn m_cycles_the_selected_shapes_material() {
-    let mut h = Harness::with_cubes(
-        hold(&[Pose::open(Vec3::new(0.0, 0.0, 0.5))], 3 * SETTLE),
-        &[Vec3::ZERO],
-    );
-    h.run(SETTLE);
-    let before = h.app.world().get::<Material>(h.cube).unwrap().0;
-    h.press(KeyCode::KeyM);
-    let count = h.app.world().resource::<Materials>().presets.len();
-    let after = h.app.world().get::<Material>(h.cube).unwrap().0;
-    assert_eq!(after, (before + 1) % count);
-}
-
-#[test]
 fn without_gravity_a_shape_let_go_still_stays_put() {
     // The floating world as it was: a shove dies at once.
     let mut h = Harness::with_cubes(Vec::new(), &[Vec3::ZERO]);

@@ -1,5 +1,7 @@
 # Shapes are parametric primitives, not editable meshes
 
+> **2026-12-08:** the tools (Round, Taper, Copy) and templates are removed; stretch is the only edit left, and it still writes the Shape's size.
+
 A Shape in the cube world is a primitive described by a few parameters (per-axis size, and later roundness and taper), never a mesh you edit. Its render mesh and its collider are rebuilt from those parameters whenever they change, and its `Transform` scale stays 1. Every tool is a parameter write: stretch sets one side's size, Round sets roundness, Taper sets taper. That keeps each edit clean, repeatable and saveable as a few numbers (templates), and it keeps colliders as avian's own primitives, or a convex hull, so a cylinder rolls and a cone tips like the real thing.
 
 ## Considered options
