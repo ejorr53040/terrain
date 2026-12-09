@@ -1,4 +1,4 @@
-//! The notch: a pill at the top centre of the view that opens into four big
+//! The notch: a black tab hanging from the top centre of the view that opens into four big
 //! buttons (gravity, calibrate, reset, preview) a hand can tap. Its buttons
 //! only write the resources the keys write, so they behave exactly as the keys do.
 
@@ -31,10 +31,11 @@ const TEXT: egui::Color32 = egui::Color32::from_rgb(0xEE, 0xF1, 0xF8);
 const DIM: egui::Color32 = egui::Color32::from_rgb(0xA3, 0xA8, 0xB8);
 /// DeepSeek blue, the one accent.
 const FILL: egui::Color32 = egui::Color32::from_rgb(0x6F, 0x88, 0xFF);
-/// Glass: egui has no blur, so a little more opaque than the web's 0.45.
-const GLASS: egui::Color32 = egui::Color32::from_rgba_premultiplied(8, 10, 16, 200);
-const GLASS_EDGE: egui::Color32 = egui::Color32::from_rgba_premultiplied(51, 51, 51, 51);
-const BUTTON: egui::Color32 = egui::Color32::from_rgb(0x17, 0x1B, 0x28);
+/// The notch is black, like the hardware notch it hangs from.
+const NOTCH: egui::Color32 = egui::Color32::BLACK;
+const HOVER: egui::Color32 = egui::Color32::from_rgb(0x17, 0x1B, 0x28);
+/// A button's size: big enough for a hand cursor.
+const BUTTON_SIZE: egui::Vec2 = egui::vec2(72.0, 56.0);
 
 const OUTFIT: &str = "outfit";
 
@@ -93,33 +94,46 @@ fn brand_fonts(ctx: &egui::Context) {
 }
 
 /// The notch's four buttons, each big enough to hit with a hand cursor;
-/// `gravity_on` fills the gravity one blue.
+/// `gravity_on` lights the gravity one blue.
 pub fn notch_buttons(ui: &mut egui::Ui, gravity_on: bool, requests: &mut Requests) {
     ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 10.0;
+        ui.spacing_mut().item_spacing.x = 4.0;
         notch_row(ui, gravity_on, requests);
     });
 }
 
 fn notch_row(ui: &mut egui::Ui, gravity_on: bool, requests: &mut Requests) {
-    // Icons from egui's bundled emoji font; the name and key show on hover.
-    let mut button = |icon: &str, name: &str, on: bool| {
-        let text = egui::RichText::new(icon).size(22.0).color(if on {
-            egui::Color32::BLACK
-        } else {
-            TEXT
-        });
-        let b = egui::Button::new(text)
-            .min_size(egui::vec2(105.0, 45.0))
-            .corner_radius(22.0)
-            .fill(if on { FILL } else { BUTTON })
-            .stroke(egui::Stroke::new(1.5, FILL));
-        ui.add(b).on_hover_text(name).clicked()
+    // An icon (egui's bundled emoji font) over a small label; `on` lights a dot.
+    let mut button = |icon: &str, label: &str, key: &str, on: bool| {
+        let (rect, response) = ui.allocate_exact_size(BUTTON_SIZE, egui::Sense::click());
+        let p = ui.painter();
+        if response.hovered() {
+            p.rect_filled(rect, 14.0, HOVER);
+        }
+        let icon_at = rect.center_top() + egui::vec2(0.0, 20.0);
+        p.text(
+            icon_at,
+            egui::Align2::CENTER_CENTER,
+            icon,
+            egui::FontId::proportional(20.0),
+            if on { FILL } else { TEXT },
+        );
+        p.text(
+            rect.center_bottom() - egui::vec2(0.0, 12.0),
+            egui::Align2::CENTER_CENTER,
+            label,
+            egui::FontId::proportional(11.0),
+            DIM,
+        );
+        if on {
+            p.circle_filled(icon_at + egui::vec2(16.0, -6.0), 3.0, FILL);
+        }
+        response.on_hover_text(key).clicked()
     };
-    let gravity = button("⬇", "gravity (G)", gravity_on);
-    let calibrate = button("🎯", "calibrate (C)", false);
-    let reset = button("🔄", "reset (R)", false);
-    let preview = button("📷", "preview (V)", false);
+    let gravity = button("⬇", "gravity", "G", gravity_on);
+    let calibrate = button("🎯", "calibrate", "C", false);
+    let reset = button("🔄", "reset", "R", false);
+    let preview = button("📷", "preview", "V", false);
     requests.gravity |= gravity;
     requests.calibrate |= calibrate;
     requests.reset |= reset;
@@ -141,29 +155,44 @@ fn show(
         return Ok(());
     }
     let shown = egui::Area::new("notch".into())
-        .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, 8.0))
+        // Flush with the top edge: square on top, rounded below.
+        .anchor(egui::Align2::CENTER_TOP, egui::Vec2::ZERO)
         .show(ctx, |ui| {
+            let round = if open.open { 22 } else { 14 };
             egui::Frame::new()
-                .fill(GLASS)
-                .stroke(egui::Stroke::new(1.0, GLASS_EDGE))
-                .corner_radius(if open.open { 44 } else { 255 })
+                .fill(NOTCH)
+                .corner_radius(egui::CornerRadius {
+                    nw: 0,
+                    ne: 0,
+                    sw: round,
+                    se: round,
+                })
                 .inner_margin(if open.open {
-                    egui::Margin::same(14)
+                    egui::Margin {
+                        left: 12,
+                        right: 12,
+                        top: 6,
+                        bottom: 8,
+                    }
                 } else {
-                    egui::Margin::symmetric(28, 6)
+                    egui::Margin {
+                        left: 24,
+                        right: 24,
+                        top: 4,
+                        bottom: 6,
+                    }
                 })
                 .show(ui, |ui| {
-                    ui.vertical_centered(|ui| {
+                    if open.open {
+                        notch_buttons(ui, physics.gravity_on, &mut requests);
+                    } else {
                         ui.label(
                             egui::RichText::new("terrain")
                                 .family(egui::FontFamily::Name(OUTFIT.into()))
-                                .size(18.0)
-                                .color(if open.open { DIM } else { TEXT }),
+                                .size(15.0)
+                                .color(TEXT),
                         );
-                        if open.open {
-                            notch_buttons(ui, physics.gravity_on, &mut requests);
-                        }
-                    });
+                    }
                 });
         });
     // As fractions of the window, the units hand cursors are in.
