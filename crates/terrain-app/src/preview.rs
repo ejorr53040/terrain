@@ -239,7 +239,7 @@ fn spawn_preview(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         Node {
             position_type: PositionType::Absolute,
             left: px(12),
-            top: px(12),
+            bottom: px(12),
             ..default()
         },
     ));
