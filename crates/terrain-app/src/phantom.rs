@@ -1,7 +1,7 @@
 //! Phantom hands: each tracked hand appears in the cube world as a full
-//! hand, true to size, where the user's hand really is, as if the scene
-//! camera were the webcam: under the hand's pointer on screen, as far from
-//! the scene camera as the palm is from the webcam.
+//! hand, true to size, as if the user looked in from behind the scene
+//! camera: under the hand's pointer on screen, and the nearer the hand gets
+//! to the webcam, the deeper into the scene it reaches, one to one.
 
 use avian3d::prelude::*;
 use bevy::prelude::*;
@@ -57,13 +57,30 @@ pub struct PhantomHand {
     pub joints: [Transform; 25],
 }
 
-/// How much farther from the scene camera phantoms sit than the real hands
-/// are from the webcam: 0 until `H` brings a near hand out to the cubes.
-#[derive(Resource, Default)]
+/// How far from the webcam a hand reaches the cube row until `H` says
+/// otherwise (meters): a seated hand resting nearer 0.5 m hovers in front of
+/// the cubes, and pushes in to touch them.
+pub const PHANTOM_REST_M: f32 = 0.4;
+
+/// A phantom always stays at least this far in front of the scene camera (meters).
+const PHANTOM_NEAREST_M: f32 = 0.05;
+
+/// How far from the webcam a hand reaches the cube row; nearer reaches in
+/// past it, farther pulls back out of it.
+#[derive(Resource)]
 pub(crate) struct PhantomReach {
-    extra: f32,
+    rest: f32,
     /// `H` was pressed: the next frame's first hand moves out to the cubes.
     recentre: bool,
+}
+
+impl Default for PhantomReach {
+    fn default() -> Self {
+        Self {
+            rest: PHANTOM_REST_M,
+            recentre: false,
+        }
+    }
 }
 
 /// The capsules a phantom shoves things with: (joint, joint, radius in
@@ -214,12 +231,13 @@ pub(crate) fn sync_phantoms(
         && let Some(hand) = frame.hands.first()
     {
         // The cube row is around the point the scene camera looks at.
-        reach.extra = eye.length() - hand.position.length();
+        reach.rest = hand.position.length();
         reach.recentre = false;
     }
     let phantom_of = |hand: &HandState| {
         let along = screen.sight_line(hand.in_image)?;
-        let palm = eye + along * (hand.position.length() + reach.extra);
+        let depth = eye.length() + reach.rest - hand.position.length();
+        let palm = eye + along * depth.max(PHANTOM_NEAREST_M);
         let joints = hand.joints.map(|j| palm + (j - hand.position));
         Some(PhantomHand {
             id: hand.id,

@@ -24,7 +24,7 @@ pub use build::{OverlayArea, OverlayOpen, OverlayPointer, Placed, Selection};
 pub use calibration::{CALIBRATION_DISTANCE_M, Calibration, load_camera};
 pub use cursor::CursorPlugin;
 pub use materials::{Material, Materials, Preset};
-pub use phantom::{PhantomHand, PhantomLookPlugin, phantom_joint};
+pub use phantom::{PHANTOM_REST_M, PhantomHand, PhantomLookPlugin, phantom_joint};
 pub use preview::{DEFAULT_CAMERA, PreviewPlugin, start_tracking};
 pub use settings::PhysicsSettings;
 pub use shape::Shape;
