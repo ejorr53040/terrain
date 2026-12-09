@@ -95,23 +95,35 @@ fn brand_fonts(ctx: &egui::Context) {
 /// The notch's four buttons, each big enough to hit with a hand cursor;
 /// `gravity_on` fills the gravity one blue.
 pub fn notch_buttons(ui: &mut egui::Ui, gravity_on: bool, requests: &mut Requests) {
-    let button = |label: &str, key: &str, on: bool| {
-        let text = egui::RichText::new(format!("{label} {key}"))
-            .size(18.0)
-            .color(if on { egui::Color32::BLACK } else { TEXT });
-        egui::Button::new(text)
-            .min_size(egui::vec2(150.0, 64.0))
-            .corner_radius(32.0)
-            .fill(if on { FILL } else { BUTTON })
-            .stroke(egui::Stroke::new(1.5, FILL))
-    };
     ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 12.0;
-        requests.gravity |= ui.add(button("gravity", "G", gravity_on)).clicked();
-        requests.calibrate |= ui.add(button("calibrate", "C", false)).clicked();
-        requests.reset |= ui.add(button("reset", "R", false)).clicked();
-        requests.preview |= ui.add(button("preview", "V", false)).clicked();
+        ui.spacing_mut().item_spacing.x = 10.0;
+        notch_row(ui, gravity_on, requests);
     });
+}
+
+fn notch_row(ui: &mut egui::Ui, gravity_on: bool, requests: &mut Requests) {
+    // Icons from egui's bundled emoji font; the name and key show on hover.
+    let mut button = |icon: &str, name: &str, on: bool| {
+        let text = egui::RichText::new(icon).size(22.0).color(if on {
+            egui::Color32::BLACK
+        } else {
+            TEXT
+        });
+        let b = egui::Button::new(text)
+            .min_size(egui::vec2(105.0, 45.0))
+            .corner_radius(22.0)
+            .fill(if on { FILL } else { BUTTON })
+            .stroke(egui::Stroke::new(1.5, FILL));
+        ui.add(b).on_hover_text(name).clicked()
+    };
+    let gravity = button("⬇", "gravity (G)", gravity_on);
+    let calibrate = button("🎯", "calibrate (C)", false);
+    let reset = button("🔄", "reset (R)", false);
+    let preview = button("📷", "preview (V)", false);
+    requests.gravity |= gravity;
+    requests.calibrate |= calibrate;
+    requests.reset |= reset;
+    requests.preview |= preview;
 }
 
 fn show(

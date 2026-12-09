@@ -280,7 +280,7 @@ fn clicking_the_gravity_button_asks_for_gravity_and_nothing_else() {
     use bevy_egui::egui;
     let ctx = egui::Context::default();
     let mut requests = Requests::default();
-    let at = egui::pos2(70.0, 45.0);
+    let at = egui::pos2(50.0, 28.0);
     let press = |pressed| egui::Event::PointerButton {
         pos: at,
         button: egui::PointerButton::Primary,
