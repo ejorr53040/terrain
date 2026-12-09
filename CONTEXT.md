@@ -90,7 +90,7 @@ The kind of solid a Shape is, given by its parameters: per-axis size, roundness 
 _Avoid_: Mesh, model
 
 **Material**:
-What a Shape is made of: a preset (glass, wood, rubber, plastic, metal) with a colour, density, static and dynamic friction and restitution. Editing a preset changes every shape made of it.
+What a Shape is made of: a preset (glass, wood, rubber, plastic, metal) with a colour, density, static and dynamic friction and restitution. Each of the five starting cubes is one of them.
 _Avoid_: Substance, physics material
 
 **Notch**:

@@ -60,10 +60,10 @@ pub(crate) fn hot_edge(
         .single()
         .ok()
         .and_then(|w| Some(w.cursor_position()? / w.size()));
-    let cursors: Vec<Vec2> = hands.iter().map(|c| c.at).chain(mouse).collect();
-    let on_edge = cursors.iter().any(|at| {
-        at.y <= HOT_EDGE && (at.x - 0.5).abs() <= HOT_EDGE_HALF_WIDTH || area.covers(*at)
-    });
+    let on_edge =
+        hands.iter().map(|c| c.at).chain(mouse).any(|at| {
+            at.y <= HOT_EDGE && (at.x - 0.5).abs() <= HOT_EDGE_HALF_WIDTH || area.covers(at)
+        });
     if !on_edge {
         *on_edge_since = None;
     } else if !overlay.open && now - *on_edge_since.get_or_insert(now) >= HOT_EDGE_OPEN {

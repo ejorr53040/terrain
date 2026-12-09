@@ -127,7 +127,6 @@ pub(crate) fn steer(
 /// one hand; a new pinch takes the free entity nearest the hand on screen.
 /// If a holding hand drops out of tracking its entity freezes, and is let
 /// go once the hand has been gone longer than `FORGET_AFTER_MS`.
-#[allow(clippy::too_many_arguments)]
 pub(crate) fn drive_grab(
     mut hands: ResMut<Hands>,
     mut grab: ResMut<Grab>,

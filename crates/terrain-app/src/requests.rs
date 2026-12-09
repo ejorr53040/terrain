@@ -11,6 +11,8 @@ pub struct Requests {
     pub calibrate: bool,
     /// Show or hide the webcam preview.
     pub preview: bool,
+    /// Turn gravity on or off.
+    pub gravity: bool,
 }
 
 pub(crate) fn press_keys(keys: Res<ButtonInput<KeyCode>>, mut requests: ResMut<Requests>) {
@@ -19,6 +21,7 @@ pub(crate) fn press_keys(keys: Res<ButtonInput<KeyCode>>, mut requests: ResMut<R
         (KeyCode::KeyR, &mut r.reset),
         (KeyCode::KeyC, &mut r.calibrate),
         (KeyCode::KeyV, &mut r.preview),
+        (KeyCode::KeyG, &mut r.gravity),
     ] {
         *request |= keys.just_pressed(key);
     }

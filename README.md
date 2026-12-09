@@ -6,7 +6,8 @@ models (run locally through ONNX Runtime) find 21 points on each, and terrain tu
 
 Two ways to use it:
 
-- **Cube world** (`terrain-app`): a row of cubes you pinch to pick up, move, turn and throw.
+- **Cube world** (`terrain-app`): a row of cubes you pinch to pick up, move and turn; with
+  gravity on they fall, bounce and tumble.
   Pinch one cube with both hands to stretch it.
 - **Desktop control** (`terrain-desktop`): your hand becomes the mouse for the whole desktop.
 

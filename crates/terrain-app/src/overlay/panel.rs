@@ -38,17 +38,9 @@ const BUTTON: egui::Color32 = egui::Color32::from_rgb(0x17, 0x1B, 0x28);
 
 const OUTFIT: &str = "outfit";
 
-/// `O` shows or hides the notch; `G` does what its gravity button does.
-fn toggle(
-    keys: Res<ButtonInput<KeyCode>>,
-    mut open: ResMut<OverlayOpen>,
-    mut physics: ResMut<PhysicsSettings>,
-) {
+fn toggle(keys: Res<ButtonInput<KeyCode>>, mut open: ResMut<OverlayOpen>) {
     if keys.just_pressed(KeyCode::KeyO) {
         open.toggle();
-    }
-    if keys.just_pressed(KeyCode::KeyG) {
-        physics.gravity_on = !physics.gravity_on;
     }
 }
 
@@ -100,28 +92,22 @@ fn brand_fonts(ctx: &egui::Context) {
     ctx.set_fonts(fonts);
 }
 
-/// The notch's four buttons, each big enough to hit with a hand cursor.
-pub fn notch_buttons(ui: &mut egui::Ui, physics: &mut PhysicsSettings, requests: &mut Requests) {
+/// The notch's four buttons, each big enough to hit with a hand cursor;
+/// `gravity_on` fills the gravity one blue.
+pub fn notch_buttons(ui: &mut egui::Ui, gravity_on: bool, requests: &mut Requests) {
     let button = |label: &str, key: &str, on: bool| {
-        let text = egui::RichText::new(format!("{label}\n{key}"))
+        let text = egui::RichText::new(format!("{label} {key}"))
             .size(18.0)
             .color(if on { egui::Color32::BLACK } else { TEXT });
         egui::Button::new(text)
-            .min_size(egui::vec2(132.0, 72.0))
-            .corner_radius(36.0)
+            .min_size(egui::vec2(150.0, 64.0))
+            .corner_radius(32.0)
             .fill(if on { FILL } else { BUTTON })
             .stroke(egui::Stroke::new(1.5, FILL))
     };
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 12.0;
-        let gravity = if physics.gravity_on {
-            "gravity on"
-        } else {
-            "gravity off"
-        };
-        if ui.add(button(gravity, "G", physics.gravity_on)).clicked() {
-            physics.gravity_on = !physics.gravity_on;
-        }
+        requests.gravity |= ui.add(button("gravity", "G", gravity_on)).clicked();
         requests.calibrate |= ui.add(button("calibrate", "C", false)).clicked();
         requests.reset |= ui.add(button("reset", "R", false)).clicked();
         requests.preview |= ui.add(button("preview", "V", false)).clicked();
@@ -133,12 +119,14 @@ fn show(
     mut fonts_set: Local<bool>,
     open: Res<OverlayOpen>,
     mut requests: ResMut<Requests>,
-    mut physics: ResMut<PhysicsSettings>,
+    physics: Res<PhysicsSettings>,
     mut area: ResMut<OverlayArea>,
 ) -> Result {
     let ctx = contexts.ctx_mut()?;
+    // New fonts only take effect next pass, and drawing with an unbound family panics.
     if !std::mem::replace(&mut *fonts_set, true) {
         brand_fonts(ctx);
+        return Ok(());
     }
     let shown = egui::Area::new("notch".into())
         .anchor(egui::Align2::CENTER_TOP, egui::vec2(0.0, 8.0))
@@ -161,12 +149,7 @@ fn show(
                                 .color(if open.open { DIM } else { TEXT }),
                         );
                         if open.open {
-                            // Edited on a copy, so the settings only count as changed when they are.
-                            let mut p = physics.clone();
-                            notch_buttons(ui, &mut p, &mut requests);
-                            if p != *physics {
-                                *physics = p;
-                            }
+                            notch_buttons(ui, physics.gravity_on, &mut requests);
                         }
                     });
                 });

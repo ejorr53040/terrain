@@ -34,15 +34,14 @@ impl Materials {
 
 impl Default for Materials {
     fn default() -> Self {
-        let preset =
-            |name: &str, color, density, friction: (f32, f32), restitution| Preset {
-                name: name.into(),
-                color,
-                density,
-                static_friction: friction.0,
-                dynamic_friction: friction.1,
-                restitution,
-            };
+        let preset = |name: &str, color, density, friction: (f32, f32), restitution| Preset {
+            name: name.into(),
+            color,
+            density,
+            static_friction: friction.0,
+            dynamic_friction: friction.1,
+            restitution,
+        };
         Self {
             presets: vec![
                 preset(
@@ -52,13 +51,7 @@ impl Default for Materials {
                     (0.1, 0.05),
                     0.4,
                 ),
-                preset(
-                    "wood",
-                    Color::srgb(0.95, 0.6, 0.3),
-                    600.0,
-                    (0.6, 0.5),
-                    0.15,
-                ),
+                preset("wood", Color::srgb(0.95, 0.6, 0.3), 600.0, (0.6, 0.5), 0.15),
                 preset(
                     "rubber",
                     Color::srgb(0.45, 0.85, 0.5),

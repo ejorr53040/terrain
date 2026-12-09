@@ -2,9 +2,7 @@
 
 use crate::support::*;
 use bevy::prelude::*;
-use terrain_app::{
-    HandCursor, OverlayArea, OverlayOpen, OverlayPointer, PhysicsSettings, Requests, notch_buttons,
-};
+use terrain_app::{HandCursor, OverlayArea, OverlayOpen, OverlayPointer, Requests, notch_buttons};
 use terrain_hands::CameraModel;
 
 const AHEAD: Vec3 = Vec3::new(0.0, 0.0, 0.5);
@@ -40,7 +38,11 @@ fn a_pinch_over_the_overlay_grabs_nothing() {
 
 /// Where a hand at depth `z` puts its cursor at the top of the view, in the middle.
 fn at_top_edge(z: f32) -> Vec3 {
-    Vec3::new(0.0, 0.485 * CameraModel::default().view_size_at_1m().y * z, z)
+    Vec3::new(
+        0.0,
+        0.485 * CameraModel::default().view_size_at_1m().y * z,
+        z,
+    )
 }
 
 /// An open hand resting at the top edge for `ms`.
@@ -274,10 +276,10 @@ fn a_hand_at_the_top_corner_does_not_open_the_notch() {
 }
 
 #[test]
-fn clicking_the_gravity_button_toggles_gravity_and_nothing_else() {
+fn clicking_the_gravity_button_asks_for_gravity_and_nothing_else() {
     use bevy_egui::egui;
     let ctx = egui::Context::default();
-    let (mut physics, mut requests) = (PhysicsSettings::default(), Requests::default());
+    let mut requests = Requests::default();
     let at = egui::pos2(70.0, 45.0);
     let press = |pressed| egui::Event::PointerButton {
         pos: at,
@@ -302,9 +304,9 @@ fn clicking_the_gravity_button_toggles_gravity_and_nothing_else() {
             events,
             ..default()
         };
-        let mut out = ctx.run_ui(input, |ui| notch_buttons(ui, &mut physics, &mut requests));
+        let mut out = ctx.run_ui(input, |ui| notch_buttons(ui, false, &mut requests));
         out.textures_delta.clear();
     }
-    assert!(physics.gravity_on);
+    assert!(requests.gravity);
     assert!(!requests.calibrate && !requests.reset && !requests.preview);
 }
