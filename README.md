@@ -1,5 +1,7 @@
 # terrain
 
+**Winner of UVM CS Fair 2026**
+
 Move things on screen with your real hands. A plain webcam sees your hands, MediaPipe's hand
 models (run locally through ONNX Runtime) find 21 points on each, and terrain turns them into
 3D hand positions and gestures. Rust, with Bevy and avian3d for the cube world.
