@@ -67,6 +67,19 @@ The keys above are Linux's (Omarchy, herdr). On Windows and macOS a fist drags a
 title bar; full screen is F11 (Windows) or Ctrl+Cmd+F (macOS), dictation Win+H (Windows only),
 and macOS zooms with Cmd.
 
+## Windows and macOS
+
+Download `terrain-windows-x64.zip` or `terrain-macos-arm64.zip` from the
+[releases](https://github.com/ejorr53040/terrain/releases), or build from source as above. The
+programs find their models in the `models` folder beside them.
+
+- **Windows**: unzip and run `terrain-app.exe` or `terrain-desktop.exe`. Cameras are numbered:
+  `--camera 0` (the default), `--camera 1`.
+- **macOS**: unzip and open `terrain.app`. It isn't notarized, so the first time right-click it and
+  choose Open. Allow camera access when asked. Desktop control is
+  `terrain.app/Contents/MacOS/terrain-desktop`; allow it (or your terminal) under System Settings >
+  Privacy & Security > Accessibility.
+
 ## Test
 
 ```sh

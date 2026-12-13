@@ -1,0 +1,65 @@
+name: Release
+
+# A tag like v0.2.0 builds terrain for Windows and macOS and attaches it to
+# that tag's GitHub release; a change to the packaging builds it to check,
+# as a workflow artifact. Models ship in a `models` folder beside the
+# programs, where they look first.
+on:
+  push:
+    tags: ["v*"]
+    # Branches only when packaging changes; tag pushes skip path filters.
+    branches: ["**"]
+    paths: [".github/workflows/release.yml", "packaging/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release -p terrain-app -p terrain-desktop
+      - name: Zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory terrain/models
+          Copy-Item target/release/terrain-app.exe, target/release/terrain-desktop.exe terrain/
+          Copy-Item models/*.onnx, models/SOURCES.json terrain/models/
+          Copy-Item README.md, LICENSE-MIT, LICENSE-APACHE terrain/
+          Compress-Archive terrain terrain-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: terrain-windows-x64.zip
+          path: terrain-windows-x64.zip
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: terrain-windows-x64.zip
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release -p terrain-app -p terrain-desktop
+      - name: Bundle
+        run: |
+          app=terrain.app/Contents
+          mkdir -p $app/MacOS/models
+          cp packaging/macos/Info.plist $app/
+          cp target/release/terrain-app target/release/terrain-desktop $app/MacOS/
+          cp models/*.onnx models/SOURCES.json $app/MacOS/models/
+          # Ad hoc: macOS then keeps the camera and Accessibility grants
+          # with the app. Notarizing needs a Developer ID, done by hand.
+          codesign --force --deep --sign - terrain.app
+          ditto -c -k --keepParent terrain.app terrain-macos-arm64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: terrain-macos-arm64.zip
+          path: terrain-macos-arm64.zip
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: terrain-macos-arm64.zip

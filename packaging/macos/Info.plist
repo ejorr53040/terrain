@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>terrain</string>
+    <key>CFBundleIdentifier</key>
+    <string>io.github.ejorr53040.terrain</string>
+    <key>CFBundleExecutable</key>
+    <string>terrain-app</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1.0</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>11.0</string>
+    <key>NSCameraUsageDescription</key>
+    <string>terrain watches your hands through the webcam to move things on screen. Video never leaves this Mac.</string>
+</dict>
+</plist>

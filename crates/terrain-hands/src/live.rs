@@ -6,6 +6,7 @@
 
 use std::{
     io,
+    path::{Path, PathBuf},
     sync::{
         Arc, Mutex,
         atomic::{AtomicBool, Ordering},
@@ -18,6 +19,21 @@ use crate::{
     HandFrame, HandSource, HandTracker, LANDMARK_MODEL, PALM_MODEL, TrackedHand,
     capture::{Camera, CameraFrame},
 };
+
+/// `built_in`'s model from a `models` folder beside the program, as a
+/// release ships them, or else `built_in` itself, where a build from source
+/// finds it.
+fn model_beside(exe_dir: &Path, built_in: &str) -> PathBuf {
+    let built_in = Path::new(built_in);
+    let shipped = exe_dir
+        .join("models")
+        .join(built_in.file_name().unwrap_or_default());
+    if shipped.is_file() {
+        shipped
+    } else {
+        built_in.to_path_buf()
+    }
+}
 
 /// How long the tracker waits for a frame before checking it's still wanted.
 const POLL: Duration = Duration::from_millis(250);
@@ -55,8 +71,20 @@ impl LiveTracker {
     /// starts tracking; the error says which step failed.
     pub fn start(device: &str) -> Result<Self, String> {
         let camera = Camera::open(device).map_err(|e| e.to_string())?;
-        let tracker = HandTracker::new(PALM_MODEL, LANDMARK_MODEL).map_err(|e| {
-            format!("can't load hand models from {PALM_MODEL}, {LANDMARK_MODEL}: {e}")
+        let exe_dir = std::env::current_exe()
+            .ok()
+            .and_then(|exe| exe.parent().map(Path::to_path_buf))
+            .unwrap_or_default();
+        let (palm, landmark) = (
+            model_beside(&exe_dir, PALM_MODEL),
+            model_beside(&exe_dir, LANDMARK_MODEL),
+        );
+        let tracker = HandTracker::new(&palm, &landmark).map_err(|e| {
+            format!(
+                "can't load hand models from {}, {}: {e}",
+                palm.display(),
+                landmark.display()
+            )
         })?;
         Self::spawn(camera, tracker).map_err(|e| format!("can't start hand tracking: {e}"))
     }
@@ -139,5 +167,26 @@ pub struct LiveHands {
 impl HandSource for LiveHands {
     fn next_frame(&mut self, _now: Duration) -> Option<HandFrame> {
         self.shared.lock().unwrap().hands.take()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{fs, path::Path};
+
+    use super::model_beside;
+
+    #[test]
+    fn a_model_beside_the_program_wins_over_the_built_in_path() {
+        let exe_dir = std::env::temp_dir().join(format!("terrain-models-{}", std::process::id()));
+        let built_in = "/build/models/palm_detection_full.onnx";
+        assert_eq!(model_beside(&exe_dir, built_in), Path::new(built_in));
+        fs::create_dir_all(exe_dir.join("models")).unwrap();
+        fs::write(exe_dir.join("models/palm_detection_full.onnx"), b"").unwrap();
+        assert_eq!(
+            model_beside(&exe_dir, built_in),
+            exe_dir.join("models/palm_detection_full.onnx")
+        );
+        fs::remove_dir_all(exe_dir).unwrap();
     }
 }
