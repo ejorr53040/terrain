@@ -5,12 +5,12 @@ use std::{
     io::{self, Read, Write},
     os::unix::process::CommandExt,
     process::{Child, Command, Stdio},
-    sync::{Arc, Weak, mpsc},
+    sync::mpsc,
     thread,
     time::{Duration, Instant},
 };
 
-use super::{Camera, CameraError, CameraFrame, FPS, HEIGHT, Slot, WIDTH};
+use super::{Camera, CameraError, CameraFrame, FPS, HEIGHT, WIDTH};
 use v4l::{
     Device, FourCC, Fraction, Timestamp,
     buffer::Type,
@@ -18,10 +18,6 @@ use v4l::{
     io::traits::CaptureStream,
     prelude::MmapStream,
     video::{Capture, capture::Parameters},
-};
-use zune_jpeg::{
-    JpegDecoder,
-    zune_core::{bytestream::ZCursor, colorspace::ColorSpace, options::DecoderOptions},
 };
 
 const MJPG: FourCC = FourCC { repr: *b"MJPG" };
@@ -82,24 +78,7 @@ pub(super) fn open(device: &str) -> Result<Camera, CameraError> {
     let watchdog = steady_frame_rate(&dev, device);
     let mut stream = MmapStream::with_buffers(&dev, Type::VideoCapture, 4).map_err(open_err)?;
     stream.set_timeout(STALL_TIMEOUT);
-
-    let slot = Arc::new(Slot::default());
-    let weak = Arc::downgrade(&slot);
-    thread::Builder::new()
-        .name("camera".into())
-        .spawn(move || {
-            if let Err(e) = stream_frames(stream, &weak)
-                && let Some(slot) = weak.upgrade()
-            {
-                slot.shared.lock().unwrap().failed = Some(e);
-                slot.changed.notify_all();
-            }
-        })
-        .map_err(open_err)?;
-    Ok(Camera {
-        slot,
-        _backend: watchdog,
-    })
+    Camera::start(watchdog, move || next_frame(&mut stream)).map_err(open_err)
 }
 
 /// Turns dynamic framerate off, with a watchdog to turn it back on. Does
@@ -211,37 +190,22 @@ fn after_eof(mut input: impl Read, then: impl FnOnce()) {
     then();
 }
 
-/// Streams until the `Camera` is dropped (`Ok`) or the device fails or
-/// stalls (`Err`).
-fn stream_frames(mut stream: MmapStream, slot: &Weak<Slot>) -> Result<(), String> {
-    let options = DecoderOptions::default().jpeg_set_out_colorspace(ColorSpace::RGBA);
-    loop {
-        let (jpeg, meta) = stream.next().map_err(|e| match e.kind() {
-            io::ErrorKind::TimedOut => format!(
-                "no frames for {} s; camera stalled",
-                STALL_TIMEOUT.as_secs()
-            ),
-            _ => format!("capture failed: {e}"),
-        })?;
-        let captured = driver_instant(meta.timestamp).unwrap_or_else(Instant::now);
-        let mut decoder = JpegDecoder::new_with_options(ZCursor::new(jpeg), options);
-        // A corrupt frame now and then is normal for MJPEG webcams; skip it.
-        let (Ok(rgba), Some(info)) = (decoder.decode(), decoder.info()) else {
-            continue;
-        };
-        let frame = CameraFrame {
-            captured,
-            sequence: meta.sequence.into(),
-            width: info.width.into(),
-            height: info.height.into(),
-            rgba,
-        };
-        let Some(slot) = slot.upgrade() else {
-            return Ok(());
-        };
-        slot.shared.lock().unwrap().latest = Some(frame);
-        slot.changed.notify_all();
-    }
+/// The stream's next frame, `None` if it's corrupt; `Err` once the device
+/// fails or stalls.
+fn next_frame(stream: &mut MmapStream) -> Result<Option<CameraFrame>, String> {
+    let (jpeg, meta) = stream.next().map_err(|e| match e.kind() {
+        io::ErrorKind::TimedOut => format!(
+            "no frames for {} s; camera stalled",
+            STALL_TIMEOUT.as_secs()
+        ),
+        _ => format!("capture failed: {e}"),
+    })?;
+    let captured = driver_instant(meta.timestamp).unwrap_or_else(Instant::now);
+    Ok(CameraFrame::from_mjpeg(
+        jpeg,
+        captured,
+        meta.sequence.into(),
+    ))
 }
 
 /// The driver's capture stamp as an `Instant`. V4L2 drivers (uvcvideo
