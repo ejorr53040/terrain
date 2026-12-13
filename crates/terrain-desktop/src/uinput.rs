@@ -116,7 +116,10 @@ impl Device {
         let file = OpenOptions::new()
             .write(true)
             .custom_flags(libc::O_NONBLOCK)
-            .open("/dev/uinput")?;
+            .open("/dev/uinput")
+            .map_err(|e| {
+                io::Error::new(e.kind(), format!("needs write access to /dev/uinput: {e}"))
+            })?;
         let fd = file.as_raw_fd();
         let ioctl = |request: libc::c_ulong, arg: libc::c_ulong| -> io::Result<()> {
             // SAFETY: each request below is passed the argument type

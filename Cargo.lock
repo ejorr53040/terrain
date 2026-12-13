@@ -6205,6 +6205,7 @@ dependencies = [
 name = "terrain-desktop"
 version = "0.1.0"
 dependencies = [
+ "ctrlc",
  "glam",
  "libc",
  "proptest",

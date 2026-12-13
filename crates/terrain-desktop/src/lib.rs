@@ -5,13 +5,41 @@
 //! A hand takes control only once it's held open in the reach for a
 //! moment, so hands typing at the keyboard below never click.
 
+#[cfg(target_os = "linux")]
 mod uinput;
 
 use glam::Vec2;
 pub use terrain_gestures::{Action, Button, Status};
 use terrain_gestures::{Engine, GestureFile, Hand, Pose};
 use terrain_hands::{CameraModel, HandFrame, HandState, HandStateEstimator};
+#[cfg(target_os = "linux")]
 pub use uinput::VirtualDesktop;
+#[cfg(not(target_os = "linux"))]
+pub use unsupported::VirtualDesktop;
+
+/// Stands in for the real desktop on OSes without an input backend yet (#102).
+#[cfg(not(target_os = "linux"))]
+mod unsupported {
+    use std::io;
+
+    use crate::Action;
+
+    /// Can't be made, so `apply` is never reached.
+    pub enum VirtualDesktop {}
+
+    impl VirtualDesktop {
+        pub fn new() -> io::Result<Self> {
+            Err(io::Error::new(
+                io::ErrorKind::Unsupported,
+                "desktop input isn't supported on this OS yet",
+            ))
+        }
+
+        pub fn apply(&mut self, _: Action) -> io::Result<()> {
+            match *self {}
+        }
+    }
+}
 
 /// Turns tracked hands into desktop input.
 pub struct DesktopControl {
