@@ -24,7 +24,7 @@ use std::{
 };
 
 use glam::Vec2;
-use terrain_desktop::{Action, DesktopControl, Status, VirtualDesktop};
+use terrain_desktop::{Action, DesktopControl, GestureFile, Status, VirtualDesktop};
 use terrain_hands::{CameraModel, HandSource, LiveTracker, capture};
 
 /// How often new hand frames are looked for.
@@ -68,7 +68,7 @@ fn main() {
         std::process::exit(1);
     });
     let mut hands = tracker.hand_source();
-    let mut control = DesktopControl::new(camera);
+    let mut control = DesktopControl::new(camera, GestureFile::default_gestures());
     let started = Instant::now();
     let mut had_control = false;
     let mut last_frame = Instant::now();

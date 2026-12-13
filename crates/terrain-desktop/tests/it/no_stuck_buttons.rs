@@ -5,7 +5,7 @@
 use crate::support::{FRAME_MS, Fingers, hand};
 use glam::Vec3;
 use proptest::prelude::*;
-use terrain_desktop::{Action, Button, DesktopControl};
+use terrain_desktop::{Action, Button};
 use terrain_hands::{CameraModel, HandFrame};
 
 /// With no hand frame for this long, the app lets go (as `main` does).
@@ -84,7 +84,7 @@ fn run(stretches: &[Stretch]) -> Result<(), String> {
         frames: 20,
         gap_ms: FRAME_MS,
     };
-    let mut control = DesktopControl::new(CameraModel::default());
+    let mut control = crate::support::control(CameraModel::default());
     let mut down = Buttons::default();
     let mut t_ms = 0;
     for s in std::iter::once(&take_control)

@@ -63,6 +63,10 @@ Lower it to give control back.
 | Two Vees together, then apart | toggle dictation (voxtype) |
 | Three / four fingers up | zoom in / out |
 
+The keys above are Linux's (Omarchy, herdr). On Windows and macOS a fist drags a window by its
+title bar; full screen is F11 (Windows) or Ctrl+Cmd+F (macOS), dictation Win+H (Windows only),
+and macOS zooms with Cmd.
+
 ## Test
 
 ```sh

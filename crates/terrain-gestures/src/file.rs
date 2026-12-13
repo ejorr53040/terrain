@@ -166,9 +166,45 @@ impl GestureFile {
         Ok(())
     }
 
-    /// The compiled-in gestures.
+    /// The compiled-in gestures, with this OS's keys.
     pub fn default_gestures() -> Self {
-        Self::parse(DEFAULT).expect("the built-in gesture file parses")
+        Self::for_os(std::env::consts::OS)
+    }
+
+    /// The compiled-in gestures with `os`'s keys. The file is written for
+    /// Linux (Omarchy); Windows and macOS drag a window by its title bar
+    /// rather than with Super, and have their own full screen, dictation
+    /// and (on macOS, with Command) zoom keys.
+    pub fn for_os(os: &str) -> Self {
+        use Button::*;
+        let mut file = Self::parse(DEFAULT).expect("the built-in gesture file parses");
+        if os != "windows" && os != "macos" {
+            return file;
+        }
+        for state in file.gestures.iter_mut().flat_map(|g| g.states.values_mut()) {
+            state.holds.retain(|&b| b != Super);
+        }
+        let mac = os == "macos";
+        file.spreads.retain_mut(|spread| {
+            spread.keys = match spread.keys[..] {
+                [Super, F] if mac => vec![Ctrl, Super, F],
+                [Super, F] => vec![F11],
+                [Super, Ctrl, X] if mac => return false,
+                [Super, Ctrl, X] => vec![Super, H],
+                _ => return true,
+            };
+            true
+        });
+        if mac {
+            for count in &mut file.counts {
+                count.keys = count
+                    .keys
+                    .iter()
+                    .map(|&b| if b == Ctrl { Super } else { b })
+                    .collect();
+            }
+        }
+        file
     }
 }
 
@@ -327,5 +363,47 @@ mod tests {
         assert!(
             pinch("\"pinch\": (enter: [Press(Alt), Press(H), Release(H), Release(Alt)])").is_ok()
         );
+    }
+
+    /// What `os`'s built-in gestures hold for a window drag, and send for
+    /// each Spread and each finger count.
+    fn bindings(os: &str) -> (Vec<Button>, Vec<Vec<Button>>, Vec<Vec<Button>>) {
+        let file = GestureFile::for_os(os);
+        file.check().expect("passes its checks");
+        let fist = file.gestures.iter().find(|g| g.pose == Pose::Fist).unwrap();
+        (
+            fist.states["window_drag"].holds.clone(),
+            file.spreads.iter().map(|s| s.keys.clone()).collect(),
+            file.counts.iter().map(|c| c.keys.clone()).collect(),
+        )
+    }
+
+    #[test]
+    fn linux_drags_windows_with_super_and_uses_omarchys_keys() {
+        use Button::*;
+        let (drag, spreads, counts) = bindings("linux");
+        assert_eq!(drag, [Super, Left]);
+        assert_eq!(spreads, [vec![Super, F], vec![Super, Ctrl, X]]);
+        assert_eq!(counts, [vec![Ctrl, Equal], vec![Ctrl, Minus]]);
+    }
+
+    #[test]
+    fn windows_drags_by_the_title_bar_and_full_screens_with_f11() {
+        use Button::*;
+        let (drag, spreads, counts) = bindings("windows");
+        assert_eq!(drag, [Left]);
+        // Win + H: Windows' voice typing.
+        assert_eq!(spreads, [vec![F11], vec![Super, H]]);
+        assert_eq!(counts, [vec![Ctrl, Equal], vec![Ctrl, Minus]]);
+    }
+
+    #[test]
+    fn macos_drags_by_the_title_bar_and_uses_command() {
+        use Button::*;
+        let (drag, spreads, counts) = bindings("macos");
+        assert_eq!(drag, [Left]);
+        // Ctrl + Cmd + F; macOS has no dictation chord to send.
+        assert_eq!(spreads, [vec![Ctrl, Super, F]]);
+        assert_eq!(counts, [vec![Super, Equal], vec![Super, Minus]]);
     }
 }

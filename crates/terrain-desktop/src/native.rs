@@ -118,6 +118,7 @@ fn input(button: Button, direction: Direction) -> Input {
         Button::ArrowRight => Key::RightArrow,
         Button::ArrowUp => Key::UpArrow,
         Button::ArrowDown => Key::DownArrow,
+        Button::F11 => Key::F11,
     };
     Input::Key(key, direction)
 }

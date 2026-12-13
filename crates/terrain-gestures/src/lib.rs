@@ -100,6 +100,8 @@ pub enum Button {
     /// The = and - keys: with Ctrl, zoom in and out.
     Equal,
     Minus,
+    /// Full screen on Windows.
+    F11,
 }
 
 /// A tracked hand, as the engine sees it.

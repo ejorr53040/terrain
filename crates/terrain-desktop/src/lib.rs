@@ -13,8 +13,8 @@ mod uinput;
 use glam::Vec2;
 #[cfg(not(target_os = "linux"))]
 pub use native::VirtualDesktop;
-pub use terrain_gestures::{Action, Button, Status};
-use terrain_gestures::{Engine, GestureFile, Hand, Pose};
+pub use terrain_gestures::{Action, Button, GestureFile, Status};
+use terrain_gestures::{Engine, Hand, Pose};
 use terrain_hands::{CameraModel, HandFrame, HandState, HandStateEstimator};
 #[cfg(target_os = "linux")]
 pub use uinput::VirtualDesktop;
@@ -26,10 +26,12 @@ pub struct DesktopControl {
 }
 
 impl DesktopControl {
-    pub fn new(camera: CameraModel) -> Self {
+    /// Desktop control by `gestures`: `GestureFile::default_gestures()` for
+    /// this OS's.
+    pub fn new(camera: CameraModel, gestures: GestureFile) -> Self {
         Self {
             estimator: HandStateEstimator::new(camera),
-            engine: Engine::new(GestureFile::default_gestures()),
+            engine: Engine::new(gestures),
         }
     }
 
@@ -81,9 +83,9 @@ impl DesktopControl {
 /// What `DesktopControl` does over `frames`, as a log: each press and
 /// release with its time and where the pointer was, each stretch of
 /// scrolling with how far it went, then how far the pointer ranged. The
-/// desktop isn't touched.
+/// desktop isn't touched. Uses Linux's bindings, which the goldens record.
 pub fn dry_run(frames: &[HandFrame]) -> String {
-    let mut control = DesktopControl::new(CameraModel::default());
+    let mut control = DesktopControl::new(CameraModel::default(), GestureFile::for_os("linux"));
     let (mut lo, mut hi) = (Vec2::ONE, Vec2::ZERO);
     let mut at = Vec2::ZERO;
     let mut log = String::new();

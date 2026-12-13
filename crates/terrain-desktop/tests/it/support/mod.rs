@@ -5,11 +5,17 @@
 #![allow(dead_code)]
 
 use glam::{Vec2, Vec3};
-use terrain_desktop::{Action, DesktopControl, Status};
+use terrain_desktop::{Action, DesktopControl, GestureFile, Status};
 use terrain_hands::{CameraModel, Hand, HandFrame};
 
 pub use terrain_hands::synthetic::Fingers;
 use terrain_hands::synthetic::Pose;
+
+/// Desktop control as these tests expect it: with Linux's bindings, on
+/// every OS.
+pub fn control(camera: CameraModel) -> DesktopControl {
+    DesktopControl::new(camera, GestureFile::for_os("linux"))
+}
 
 /// Time between camera frames in tests.
 pub const FRAME_MS: u64 = 33;
@@ -124,13 +130,13 @@ impl Script {
 
     /// Everything a fresh `DesktopControl` does over the script.
     pub fn run(&self) -> Vec<Action> {
-        let mut control = DesktopControl::new(CameraModel::default());
+        let mut control = control(CameraModel::default());
         self.frames.iter().flat_map(|f| control.update(f)).collect()
     }
 
     /// What a fresh `DesktopControl` says it's doing at the script's end.
     pub fn status(&self) -> Status {
-        let mut control = DesktopControl::new(CameraModel::default());
+        let mut control = control(CameraModel::default());
         for f in &self.frames {
             control.update(f);
         }

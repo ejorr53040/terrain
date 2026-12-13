@@ -40,6 +40,7 @@ const KEY_J: u16 = 36;
 const KEY_K: u16 = 37;
 const KEY_L: u16 = 38;
 const KEY_X: u16 = 45;
+const KEY_F11: u16 = 87;
 const KEY_LEFTALT: u16 = 56;
 const KEY_UP: u16 = 103;
 const KEY_LEFT: u16 = 105;
@@ -289,6 +290,7 @@ impl VirtualDesktop {
             Button::X => (&mut self.keyboard, KEY_X),
             Button::Equal => (&mut self.keyboard, KEY_EQUAL),
             Button::Minus => (&mut self.keyboard, KEY_MINUS),
+            Button::F11 => (&mut self.keyboard, KEY_F11),
         };
         device.send(&[(EV_KEY, code, value)])
     }
