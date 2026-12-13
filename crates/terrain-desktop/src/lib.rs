@@ -24,8 +24,7 @@ mod unsupported {
 
     use crate::Action;
 
-    /// Can't be made, so `apply` is never reached.
-    pub enum VirtualDesktop {}
+    pub struct VirtualDesktop;
 
     impl VirtualDesktop {
         pub fn new() -> io::Result<Self> {
@@ -36,7 +35,7 @@ mod unsupported {
         }
 
         pub fn apply(&mut self, _: Action) -> io::Result<()> {
-            match *self {}
+            Err(io::ErrorKind::Unsupported.into())
         }
     }
 }
