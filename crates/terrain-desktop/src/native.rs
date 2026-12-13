@@ -46,6 +46,8 @@ impl VirtualDesktop {
     }
 
     pub fn apply(&mut self, action: Action) -> io::Result<()> {
+        // ponytail: enigo knows only the main display, so the hand points
+        // across that one; span every monitor if a multi-monitor user asks.
         let screen = self.enigo.main_display().map_err(io::Error::other)?;
         for input in inputs(action, screen, &mut self.wheel) {
             match input {
