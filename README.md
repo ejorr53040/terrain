@@ -41,7 +41,8 @@ In the cube world:
 | `=` / `-` | zoom in / out (three / four fingers do it while desktop control runs) |
 
 Calibrate (`C`) once per camera: after a 3 s countdown, hold a hand upright 50 cm from the lens.
-The result is saved in `~/.config/terrain/calibration.json`, and desktop control uses it too.
+The result is saved as `calibration.json` in `~/.config/terrain` (Linux), `%APPDATA%\terrain`
+(Windows) or `~/Library/Application Support/terrain` (macOS), and desktop control uses it too.
 
 ```sh
 cargo run --release -p terrain-desktop -- --dry-run     # track and print, touch nothing

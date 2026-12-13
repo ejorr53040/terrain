@@ -5,10 +5,10 @@
 //! webcam then only feeds the preview).
 //!
 //! `C` calibrates the camera; the result is kept in `calibration.json` in
-//! terrain's config directory (`$XDG_CONFIG_HOME/terrain`, else
-//! `~/.config/terrain`) and loaded at start. `R` puts the cubes back, `G`
-//! toggles gravity and `V` the webcam preview. The notch at the top has the
-//! same four as buttons: rest a hand (or the mouse) there to open it, `O` to pin it.
+//! terrain's config directory (`terrain_hands::config_dir`) and loaded at
+//! start. `R` puts the cubes back, `G` toggles gravity and `V` the webcam
+//! preview. The notch at the top has the same four as buttons: rest a hand
+//! (or the mouse) there to open it, `O` to pin it.
 
 use bevy::prelude::*;
 use terrain_app::{
