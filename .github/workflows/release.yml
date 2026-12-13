@@ -54,7 +54,7 @@ jobs:
           # Ad hoc: macOS then keeps the camera and Accessibility grants
           # with the app. Notarizing needs a Developer ID, done by hand.
           codesign --force --deep --sign - terrain.app
-          ditto -c -k --keepParent terrain.app terrain-macos-arm64.zip
+          ditto -c -k --norsrc --keepParent terrain.app terrain-macos-arm64.zip
       - uses: actions/upload-artifact@v4
         with:
           name: terrain-macos-arm64.zip
