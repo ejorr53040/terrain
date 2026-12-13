@@ -1,0 +1,2 @@
+# LF everywhere: fixtures are parsed and compared as text, and Windows checkouts would turn them CRLF.
+* text=auto eol=lf
