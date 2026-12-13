@@ -4,8 +4,9 @@
 //! control; lower it back to the keyboard to give control up. The palm
 //! points; the gestures are the built-in gesture file's.
 //!
-//! `--camera <device>` picks the webcam (default `/dev/video0`); the camera
-//! calibration the 3D app saves is used if there is one. `--probe` skips
+//! `--camera <device>` picks the webcam (`/dev/video0`, or camera `0` off
+//! Linux, by default); the camera calibration the 3D app saves is used if
+//! there is one. `--probe` skips
 //! the camera and sweeps the pointer, to check the desktop takes input;
 //! `--dry-run` tracks hands and prints what it would do, touching nothing.
 //! Ctrl-C stops, letting go of anything held.

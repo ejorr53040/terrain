@@ -1,6 +1,6 @@
 //! terrain: a row of cubes you move with your hands, one in each.
 //!
-//! Hands come from the webcam (`--camera <device>`, default `/dev/video0`),
+//! Hands come from the webcam (`--camera <device>`: `/dev/video0` or `0`),
 //! or from a recorded fixture with `--replay <fixture.json>` (looped; the
 //! webcam then only feeds the preview).
 //!
