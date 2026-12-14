@@ -1,0 +1,7 @@
+[book]
+title = "Learning Candle by Porting terrain's Hand Models"
+authors = ["Ej Orr"]
+
+[build]
+# Keep the rendered book out of git.
+build-dir = "../../target/candle-book"

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" width="900" height="660" font-family="'Fragment Mono', ui-monospace, 'DejaVu Sans Mono', monospace">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#CFE0FF"/></marker><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#7D93FF"/></marker></defs>
+<rect x="0" y="0" width="900" height="660" rx="12" fill="#0D1B3D"/>
+<text x="24" y="38" font-size="18" text-anchor="start" fill="#CFE0FF">two kinds of residual block</text>
+<rect x="20" y="56" width="420" height="370" rx="8" fill="none" stroke="#CFE0FF" stroke-width="1" stroke-opacity="0.35"/>
+<rect x="460" y="56" width="420" height="370" rx="8" fill="none" stroke="#CFE0FF" stroke-width="1" stroke-opacity="0.35"/>
+<text x="36" y="84" font-size="14" text-anchor="start" fill="#CFE0FF">BlazeBlock (palm): wide → wide</text>
+<text x="476" y="84" font-size="14" text-anchor="start" fill="#CFE0FF">inverted residual (landmark)</text>
+<text x="476" y="104" font-size="12" text-anchor="start" fill="#CFE0FF">narrow → wide → narrow</text>
+<rect x="40" y="210.0" width="30" height="120" rx="0" fill="#CFE0FF" fill-opacity="0.14" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="55.0" y="348.0" font-size="12" text-anchor="middle" fill="#CFE0FF">x · C</text>
+<path d="M70 270 H138" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="105.0" y="262" font-size="12" text-anchor="middle" fill="#CFE0FF">dw 5×5</text>
+<rect x="140" y="210.0" width="30" height="120" rx="0" fill="#CFE0FF" fill-opacity="0.14" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="155.0" y="348.0" font-size="12" text-anchor="middle" fill="#CFE0FF">C</text>
+<path d="M170 270 H238" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="205.0" y="262" font-size="12" text-anchor="middle" fill="#CFE0FF">pw 1×1</text>
+<rect x="240" y="210.0" width="30" height="120" rx="0" fill="#CFE0FF" fill-opacity="0.14" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="255.0" y="348.0" font-size="12" text-anchor="middle" fill="#CFE0FF">C</text>
+<path d="M270 270 H317" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<circle cx="330" cy="270" r="11" fill="none" stroke="#CFE0FF" stroke-width="1.5"/><path d="M324 270 h12 M330 264 v12" stroke="#CFE0FF" stroke-width="1.5"/>
+<path d="M55 210 V180 H330 V257" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="192" y="172" font-size="12" text-anchor="middle" fill="#CFE0FF">+x</text>
+<path d="M341 270 H360" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="364" y="255" width="62" height="30" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="395.0" y="274.2" font-size="12" text-anchor="middle" fill="#CFE0FF">PReLU</text>
+<text x="36" y="404" font-size="12" text-anchor="start" fill="#CFE0FF">channels stay wide (C in = C out)</text>
+<rect x="480" y="255.6" width="30" height="28.799999999999997" rx="0" fill="#CFE0FF" fill-opacity="0.14" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="495.0" y="302.4" font-size="12" text-anchor="middle" fill="#CFE0FF">x · 24</text>
+<path d="M510 270 H578" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="545.0" y="262" font-size="12" text-anchor="middle" fill="#CFE0FF">1×1</text>
+<text x="545.0" y="246" font-size="12" text-anchor="middle" fill="#CFE0FF">expand</text>
+<text x="545.0" y="290" font-size="12" text-anchor="middle" fill="#CFE0FF">+ReLU6</text>
+<rect x="580" y="183.60000000000002" width="30" height="172.79999999999998" rx="0" fill="#CFE0FF" fill-opacity="0.14" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="595.0" y="374.4" font-size="12" text-anchor="middle" fill="#CFE0FF">144</text>
+<path d="M610 270 H678" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="645.0" y="262" font-size="12" text-anchor="middle" fill="#CFE0FF">dw 3×3</text>
+<text x="645.0" y="290" font-size="12" text-anchor="middle" fill="#CFE0FF">+ReLU6</text>
+<rect x="680" y="183.60000000000002" width="30" height="172.79999999999998" rx="0" fill="#CFE0FF" fill-opacity="0.14" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="695.0" y="374.4" font-size="12" text-anchor="middle" fill="#CFE0FF">144</text>
+<path d="M710 270 H778" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="745.0" y="262" font-size="12" text-anchor="middle" fill="#CFE0FF">1×1</text>
+<text x="745.0" y="246" font-size="12" text-anchor="middle" fill="#CFE0FF">project</text>
+<text x="745.0" y="290" font-size="12" text-anchor="middle" fill="#CFE0FF">no act.</text>
+<rect x="780" y="255.6" width="30" height="28.799999999999997" rx="0" fill="#CFE0FF" fill-opacity="0.14" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="795.0" y="302.4" font-size="12" text-anchor="middle" fill="#CFE0FF">24</text>
+<text x="795" y="322" font-size="12" text-anchor="middle" fill="#CFE0FF">linear bottleneck</text>
+<path d="M810 270 H827" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<circle cx="840" cy="270" r="11" fill="none" stroke="#7D93FF" stroke-width="1.5"/><path d="M834 270 h12 M840 264 v12" stroke="#7D93FF" stroke-width="1.5"/>
+<path d="M495 255 V150 H840 V257" fill="none" stroke="#7D93FF" stroke-width="1.5" marker-end="url(#h)"/>
+<text x="667" y="142" font-size="12" text-anchor="middle" fill="#7D93FF">+x  (same 24 channels, stride 1)</text>
+<path d="M851 270 H872" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="476" y="404" font-size="12" text-anchor="start" fill="#CFE0FF">box height = channel count</text>
+<rect x="300" y="446" width="300" height="180" rx="8" fill="none" stroke="#CFE0FF" stroke-width="1" stroke-opacity="0.35"/>
+<text x="316" y="470" font-size="12" text-anchor="start" fill="#CFE0FF">ReLU6:  y = min(max(x, 0), 6)</text>
+<path d="M367.5 598 H562.5" fill="none" stroke="#CFE0FF" stroke-width="1" marker-end="url(#a)"/>
+<path d="M420 602.2 V493.0" fill="none" stroke="#CFE0FF" stroke-width="1" marker-end="url(#a)"/>
+<text x="568.5" y="602" font-size="12" text-anchor="start" fill="#CFE0FF">x</text>
+<text x="428" y="499.0" font-size="12" text-anchor="start" fill="#CFE0FF">y</text>
+<path d="M375 598 L420 598 L510 514 L555 514" fill="none" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M510 598 v5 M415 514 h5" stroke="#CFE0FF" stroke-width="1"/>
+<path d="M510 598 V514" fill="none" stroke="#CFE0FF" stroke-width="1" stroke-dasharray="5 4" stroke-opacity="0.5"/>
+<text x="414" y="614" font-size="12" text-anchor="middle" fill="#CFE0FF">0</text>
+<text x="510" y="614" font-size="12" text-anchor="middle" fill="#CFE0FF">6</text>
+<text x="411" y="518" font-size="12" text-anchor="end" fill="#CFE0FF">6</text>
+</svg>

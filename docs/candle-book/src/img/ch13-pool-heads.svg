@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 510" width="900" height="510" font-family="'Fragment Mono', ui-monospace, 'DejaVu Sans Mono', monospace">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#CFE0FF"/></marker><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#7D93FF"/></marker></defs>
+<rect x="0" y="0" width="900" height="510" rx="12" fill="#0D1B3D"/>
+<text x="24" y="38" font-size="18" text-anchor="start" fill="#CFE0FF">global average pool and the four heads</text>
+<rect x="92" y="164" width="112" height="112" rx="0" fill="#CFE0FF" fill-opacity="0.08" stroke="#CFE0FF" stroke-width="1.5"/>
+<rect x="84" y="172" width="112" height="112" rx="0" fill="#CFE0FF" fill-opacity="0.08" stroke="#CFE0FF" stroke-width="1.5"/>
+<rect x="76" y="180" width="112" height="112" rx="0" fill="#CFE0FF" fill-opacity="0.08" stroke="#CFE0FF" stroke-width="1.5"/>
+<rect x="68" y="188" width="112" height="112" rx="0" fill="#CFE0FF" fill-opacity="0.08" stroke="#CFE0FF" stroke-width="1.5"/>
+<rect x="60" y="196" width="112" height="112" rx="0" fill="#7D93FF" fill-opacity="0.15" stroke="#7D93FF" stroke-width="1.5"/>
+<path d="M76 196 v112 M60 212 h112" stroke="#7D93FF" stroke-width="0.75" stroke-opacity="0.6"/>
+<path d="M92 196 v112 M60 228 h112" stroke="#7D93FF" stroke-width="0.75" stroke-opacity="0.6"/>
+<path d="M108 196 v112 M60 244 h112" stroke="#7D93FF" stroke-width="0.75" stroke-opacity="0.6"/>
+<path d="M124 196 v112 M60 260 h112" stroke="#7D93FF" stroke-width="0.75" stroke-opacity="0.6"/>
+<path d="M140 196 v112 M60 276 h112" stroke="#7D93FF" stroke-width="0.75" stroke-opacity="0.6"/>
+<path d="M156 196 v112 M60 292 h112" stroke="#7D93FF" stroke-width="0.75" stroke-opacity="0.6"/>
+<text x="116" y="334" font-size="13" text-anchor="middle" fill="#CFE0FF">1152×7×7</text>
+<text x="116" y="352" font-size="12" text-anchor="middle" fill="#CFE0FF">(C × H × W)</text>
+<path d="M214 252 H368" fill="none" stroke="#7D93FF" stroke-width="1.5" marker-end="url(#h)"/>
+<text x="291" y="240" font-size="12" text-anchor="middle" fill="#7D93FF">mean over H and W</text>
+<text x="291" y="272" font-size="12" text-anchor="middle" fill="#CFE0FF">each 7×7 slice</text>
+<text x="291" y="288" font-size="12" text-anchor="middle" fill="#CFE0FF">→ one number</text>
+<rect x="380" y="132" width="20" height="240" rx="0" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<rect x="380" y="342" width="20" height="30" fill="#7D93FF" fill-opacity="0.4" stroke="#7D93FF" stroke-width="1.5"/>
+<path d="M380 162 h20" stroke="#CFE0FF" stroke-width="0.75" stroke-opacity="0.5"/>
+<path d="M380 192 h20" stroke="#CFE0FF" stroke-width="0.75" stroke-opacity="0.5"/>
+<path d="M380 222 h20" stroke="#CFE0FF" stroke-width="0.75" stroke-opacity="0.5"/>
+<path d="M380 252 h20" stroke="#CFE0FF" stroke-width="0.75" stroke-opacity="0.5"/>
+<path d="M380 282 h20" stroke="#CFE0FF" stroke-width="0.75" stroke-opacity="0.5"/>
+<path d="M380 312 h20" stroke="#CFE0FF" stroke-width="0.75" stroke-opacity="0.5"/>
+<text x="390" y="392" font-size="13" text-anchor="middle" fill="#CFE0FF">1152</text>
+<path d="M400 252 L458 128" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="460" y="112" width="150" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="535.0" y="132.2" font-size="12" text-anchor="middle" fill="#CFE0FF">Linear 1152→63</text>
+<path d="M610 128 H738" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="746" y="125" font-size="13" text-anchor="start" fill="#CFE0FF">image 63</text>
+<text x="746" y="142" font-size="12" text-anchor="start" fill="#CFE0FF">21 × xyz, input px</text>
+<path d="M400 252 L458 208" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="460" y="192" width="150" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="535.0" y="212.2" font-size="12" text-anchor="middle" fill="#CFE0FF">Linear 1152→1</text>
+<path d="M610 208 H636" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="638" y="192" width="80" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="678.0" y="212.2" font-size="12" text-anchor="middle" fill="#CFE0FF">sigmoid</text>
+<path d="M718 208 H738" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="746" y="205" font-size="13" text-anchor="start" fill="#CFE0FF">presence</text>
+<text x="746" y="222" font-size="12" text-anchor="start" fill="#CFE0FF">0..1</text>
+<path d="M400 252 L458 288" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="460" y="272" width="150" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="535.0" y="292.2" font-size="12" text-anchor="middle" fill="#CFE0FF">Linear 1152→1</text>
+<path d="M610 288 H636" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="638" y="272" width="80" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="678.0" y="292.2" font-size="12" text-anchor="middle" fill="#CFE0FF">sigmoid</text>
+<path d="M718 288 H738" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="746" y="285" font-size="13" text-anchor="start" fill="#CFE0FF">handedness</text>
+<text x="746" y="302" font-size="12" text-anchor="start" fill="#CFE0FF">0..1 = P(left)</text>
+<path d="M400 252 L458 368" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="460" y="352" width="150" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="535.0" y="372.2" font-size="12" text-anchor="middle" fill="#CFE0FF">Linear 1152→63</text>
+<path d="M610 368 H738" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="746" y="365" font-size="13" text-anchor="start" fill="#CFE0FF">world 63</text>
+<text x="746" y="382" font-size="12" text-anchor="start" fill="#CFE0FF">21 × xyz, metres</text>
+<text x="30" y="446" font-size="13" text-anchor="start" fill="#CFE0FF">Linear: y = x·Wᵀ + b, W stored [out, in]</text>
+<text x="30" y="472" font-size="12" text-anchor="start" fill="#CFE0FF">ONNX Gemm stores B as [in, out]; export_weights.py transposes it to [out, in] for candle_nn::Linear</text>
+</svg>

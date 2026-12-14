@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 630" width="900" height="630" font-family="'Fragment Mono', ui-monospace, 'DejaVu Sans Mono', monospace">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#CFE0FF"/></marker><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#7D93FF"/></marker></defs>
+<rect x="0" y="0" width="900" height="630" rx="12" fill="#0D1B3D"/>
+<text x="24" y="38" font-size="18" text-anchor="start" fill="#CFE0FF">differential testing</text>
+<text x="190" y="74" font-size="14" text-anchor="middle" fill="#CFE0FF">ONNX Runtime (Python, once)</text>
+<text x="710" y="74" font-size="14" text-anchor="middle" fill="#CFE0FF">candle (Rust, every cargo test)</text>
+<rect x="350" y="54" width="200" height="44" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="450.0" y="72.2" font-size="12" text-anchor="middle" fill="#CFE0FF">random input, seed 0</text>
+<text x="450.0" y="88.2" font-size="12" text-anchor="middle" fill="#CFE0FF">1×192×192×3</text>
+<path d="M350 90 H190 V128" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M550 90 H710 V128" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="100" y="130" width="180" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="190.0" y="150.55" font-size="13" text-anchor="middle" fill="#CFE0FF">Transpose</text>
+<rect x="620" y="130" width="180" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="710.0" y="150.55" font-size="13" text-anchor="middle" fill="#CFE0FF">nchw()</text>
+<path d="M100 146 H60" fill="none" stroke="#CFE0FF" stroke-width="1.5"/>
+<circle cx="60" cy="146" r="3" fill="#CFE0FF"/>
+<path d="M280 146 H432" fill="none" stroke="#7D93FF" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M468 146 H620" fill="none" stroke="#7D93FF" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="450" y="152" font-size="18" text-anchor="middle" fill="#7D93FF">≈</text>
+<text x="356" y="140" font-size="12" text-anchor="middle" fill="#CFE0FF">nchw</text>
+<rect x="100" y="182" width="180" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="190.0" y="202.55" font-size="13" text-anchor="middle" fill="#CFE0FF">stem Conv + PReLU</text>
+<rect x="620" y="182" width="180" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="710.0" y="202.55" font-size="13" text-anchor="middle" fill="#CFE0FF">Stem</text>
+<path d="M100 198 H60" fill="none" stroke="#CFE0FF" stroke-width="1.5"/>
+<circle cx="60" cy="198" r="3" fill="#CFE0FF"/>
+<path d="M280 198 H432" fill="none" stroke="#7D93FF" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M468 198 H620" fill="none" stroke="#7D93FF" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="450" y="204" font-size="18" text-anchor="middle" fill="#7D93FF">≈</text>
+<text x="356" y="192" font-size="12" text-anchor="middle" fill="#CFE0FF">stem</text>
+<rect x="100" y="234" width="180" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="190.0" y="254.55" font-size="13" text-anchor="middle" fill="#CFE0FF">BlazeBlocks 0–3</text>
+<rect x="620" y="234" width="180" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="710.0" y="254.55" font-size="13" text-anchor="middle" fill="#CFE0FF">blocks[0..4]</text>
+<path d="M100 250 H60" fill="none" stroke="#CFE0FF" stroke-width="1.5"/>
+<circle cx="60" cy="250" r="3" fill="#CFE0FF"/>
+<path d="M280 250 H432" fill="none" stroke="#7D93FF" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M468 250 H620" fill="none" stroke="#7D93FF" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="450" y="256" font-size="18" text-anchor="middle" fill="#7D93FF">≈</text>
+<text x="356" y="244" font-size="12" text-anchor="middle" fill="#CFE0FF">blocks3</text>
+<rect x="100" y="286" width="180" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="190.0" y="306.55" font-size="13" text-anchor="middle" fill="#CFE0FF">BlazeBlocks 4–8</text>
+<rect x="620" y="286" width="180" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="710.0" y="306.55" font-size="13" text-anchor="middle" fill="#CFE0FF">blocks[4..9]</text>
+<path d="M100 302 H60" fill="none" stroke="#CFE0FF" stroke-width="1.5"/>
+<circle cx="60" cy="302" r="3" fill="#CFE0FF"/>
+<path d="M280 302 H432" fill="none" stroke="#7D93FF" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M468 302 H620" fill="none" stroke="#7D93FF" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="450" y="308" font-size="18" text-anchor="middle" fill="#7D93FF">≈</text>
+<text x="356" y="296" font-size="12" text-anchor="middle" fill="#CFE0FF">blocks8</text>
+<text x="190" y="359" font-size="16" text-anchor="middle" fill="#CFE0FF">⋮</text>
+<text x="710" y="359" font-size="16" text-anchor="middle" fill="#CFE0FF">⋮</text>
+<rect x="100" y="390" width="180" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="190.0" y="410.55" font-size="13" text-anchor="middle" fill="#CFE0FF">box head</text>
+<rect x="620" y="390" width="180" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="710.0" y="410.55" font-size="13" text-anchor="middle" fill="#CFE0FF">box head</text>
+<path d="M100 406 H60" fill="none" stroke="#CFE0FF" stroke-width="1.5"/>
+<circle cx="60" cy="406" r="3" fill="#CFE0FF"/>
+<path d="M280 406 H432" fill="none" stroke="#7D93FF" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M468 406 H620" fill="none" stroke="#7D93FF" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="450" y="412" font-size="18" text-anchor="middle" fill="#7D93FF">≈</text>
+<text x="356" y="400" font-size="12" text-anchor="middle" fill="#CFE0FF">boxes</text>
+<rect x="100" y="442" width="180" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="190.0" y="462.55" font-size="13" text-anchor="middle" fill="#CFE0FF">score head</text>
+<rect x="620" y="442" width="180" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="710.0" y="462.55" font-size="13" text-anchor="middle" fill="#CFE0FF">score head</text>
+<path d="M100 458 H60" fill="none" stroke="#CFE0FF" stroke-width="1.5"/>
+<circle cx="60" cy="458" r="3" fill="#CFE0FF"/>
+<path d="M280 458 H432" fill="none" stroke="#7D93FF" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M468 458 H620" fill="none" stroke="#7D93FF" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="450" y="464" font-size="18" text-anchor="middle" fill="#7D93FF">≈</text>
+<text x="356" y="452" font-size="12" text-anchor="middle" fill="#CFE0FF">scores</text>
+<path d="M190 162 V182" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M710 162 V182" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M190 214 V234" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M710 214 V234" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M190 266 V286" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M710 266 V286" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M190 318 V340" fill="none" stroke="#CFE0FF" stroke-width="1.5"/>
+<path d="M710 318 V340" fill="none" stroke="#CFE0FF" stroke-width="1.5"/>
+<path d="M190 362 V390" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M710 362 V390" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M190 422 V442" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M710 422 V442" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M60 146 V512" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="30" y="514" width="370" height="36" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="215.0" y="536.2" font-size="12" text-anchor="middle" fill="#CFE0FF">tests/fixtures/activations/palm.safetensors</text>
+<path d="M400 532 H438" fill="none" stroke="#CFE0FF" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<rect x="440" y="514" width="420" height="36" rx="4" fill="none" stroke="#7D93FF" stroke-width="1.5"/>
+<text x="650.0" y="536.55" font-size="13" text-anchor="middle" fill="#7D93FF">≈ : |ours − theirs| ≤ 1e-4 + 1e-4·|theirs|</text>
+<text x="24" y="600" font-size="13" text-anchor="start" fill="#CFE0FF">a mismatch names the first checkpoint that drifts, so you know which layer to look at</text>
+</svg>

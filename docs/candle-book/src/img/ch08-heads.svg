@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 610" width="900" height="610" font-family="'Fragment Mono', ui-monospace, 'DejaVu Sans Mono', monospace">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#CFE0FF"/></marker><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#7D93FF"/></marker></defs>
+<rect x="0" y="0" width="900" height="610" rx="12" fill="#0D1B3D"/>
+<text x="24" y="38" font-size="18" text-anchor="start" fill="#CFE0FF">from feature maps to 2016 rows</text>
+<rect x="30" y="72" width="100" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="80.0" y="92.55" font-size="13" text-anchor="middle" fill="#CFE0FF">256×12×12</text>
+<path d="M130 88 H258" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="194" y="82" font-size="12" text-anchor="middle" fill="#CFE0FF">conv 1×1 → 108</text>
+<rect x="260" y="72" width="100" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="310.0" y="92.55" font-size="13" text-anchor="middle" fill="#CFE0FF">108×12×12</text>
+<path d="M360 88 H508" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="434" y="82" font-size="12" text-anchor="middle" fill="#CFE0FF">permute (0,2,3,1)</text>
+<rect x="510" y="72" width="100" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="560.0" y="92.55" font-size="13" text-anchor="middle" fill="#CFE0FF">12×12×108</text>
+<path d="M610 88 H758" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="684" y="82" font-size="12" text-anchor="middle" fill="#CFE0FF">reshape</text>
+<rect x="760" y="72" width="100" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="810.0" y="92.55" font-size="13" text-anchor="middle" fill="#CFE0FF">864×18</text>
+<text x="30" y="126" font-size="12" text-anchor="start" fill="#CFE0FF">each cell's 108 values = 6 anchors × 18  →  12·12·6 = 864 rows</text>
+<rect x="30" y="150" width="100" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="80.0" y="170.55" font-size="13" text-anchor="middle" fill="#CFE0FF">128×24×24</text>
+<path d="M130 166 H258" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="194" y="160" font-size="12" text-anchor="middle" fill="#CFE0FF">conv 1×1 → 36</text>
+<rect x="260" y="150" width="100" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="310.0" y="170.55" font-size="13" text-anchor="middle" fill="#CFE0FF">36×24×24</text>
+<path d="M360 166 H508" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="434" y="160" font-size="12" text-anchor="middle" fill="#CFE0FF">permute (0,2,3,1)</text>
+<rect x="510" y="150" width="100" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="560.0" y="170.55" font-size="13" text-anchor="middle" fill="#CFE0FF">24×24×36</text>
+<path d="M610 166 H758" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="684" y="160" font-size="12" text-anchor="middle" fill="#CFE0FF">reshape</text>
+<rect x="760" y="150" width="100" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="810.0" y="170.55" font-size="13" text-anchor="middle" fill="#CFE0FF">1152×18</text>
+<text x="30" y="204" font-size="12" text-anchor="start" fill="#CFE0FF">each cell's 36 values = 2 anchors × 18  →  24·24·2 = 1152 rows</text>
+<path d="M810 182 V236 H203.0 V296" fill="none" stroke="#7D93FF" stroke-width="1.5" marker-end="url(#h)"/>
+<path d="M860 88 H880 V252 H453.0 V296" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="60" y="298" width="286" height="44" rx="0" fill="#7D93FF" fill-opacity="0.15" stroke="#7D93FF" stroke-width="1.5"/>
+<text x="203.0" y="324.55" font-size="13" text-anchor="middle" fill="#7D93FF">1152 rows</text>
+<rect x="346" y="298" width="214" height="44" rx="0" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="453.0" y="324.55" font-size="13" text-anchor="middle" fill="#CFE0FF">864 rows</text>
+<text x="203.0" y="362" font-size="12" text-anchor="middle" fill="#CFE0FF">24×24 × 2 anchors</text>
+<text x="453.0" y="362" font-size="12" text-anchor="middle" fill="#CFE0FF">12×12 × 6 anchors</text>
+<text x="580" y="325" font-size="14" text-anchor="start" fill="#CFE0FF">= 2016×18</text>
+<text x="60" y="394" font-size="13" text-anchor="start" fill="#7D93FF">Tensor::cat on dim 1:  24×24 rows FIRST, then 12×12</text>
+<text x="54" y="438" font-size="13" text-anchor="start" fill="#CFE0FF">one row, for anchor i:</text>
+<rect x="54" y="450" width="44" height="32" rx="0" fill="#CFE0FF" fill-opacity="0.15" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="76.0" y="470.2" font-size="12" text-anchor="middle" fill="#CFE0FF">dx</text>
+<rect x="98" y="450" width="44" height="32" rx="0" fill="#CFE0FF" fill-opacity="0.15" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="120.0" y="470.2" font-size="12" text-anchor="middle" fill="#CFE0FF">dy</text>
+<rect x="142" y="450" width="44" height="32" rx="0" fill="#CFE0FF" fill-opacity="0.15" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="164.0" y="470.2" font-size="12" text-anchor="middle" fill="#CFE0FF">w</text>
+<rect x="186" y="450" width="44" height="32" rx="0" fill="#CFE0FF" fill-opacity="0.15" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="208.0" y="470.2" font-size="12" text-anchor="middle" fill="#CFE0FF">h</text>
+<rect x="230" y="450" width="44" height="32" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="252.0" y="470.2" font-size="12" text-anchor="middle" fill="#CFE0FF">kx0</text>
+<rect x="274" y="450" width="44" height="32" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="296.0" y="470.2" font-size="12" text-anchor="middle" fill="#CFE0FF">ky0</text>
+<rect x="318" y="450" width="44" height="32" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="340.0" y="470.2" font-size="12" text-anchor="middle" fill="#CFE0FF">kx1</text>
+<rect x="362" y="450" width="44" height="32" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="384.0" y="470.2" font-size="12" text-anchor="middle" fill="#CFE0FF">ky1</text>
+<rect x="406" y="450" width="44" height="32" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="428.0" y="470.2" font-size="12" text-anchor="middle" fill="#CFE0FF">kx2</text>
+<rect x="450" y="450" width="44" height="32" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="472.0" y="470.2" font-size="12" text-anchor="middle" fill="#CFE0FF">ky2</text>
+<rect x="494" y="450" width="44" height="32" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="516.0" y="470.2" font-size="12" text-anchor="middle" fill="#CFE0FF">kx3</text>
+<rect x="538" y="450" width="44" height="32" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="560.0" y="470.2" font-size="12" text-anchor="middle" fill="#CFE0FF">ky3</text>
+<rect x="582" y="450" width="44" height="32" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="604.0" y="470.2" font-size="12" text-anchor="middle" fill="#CFE0FF">kx4</text>
+<rect x="626" y="450" width="44" height="32" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="648.0" y="470.2" font-size="12" text-anchor="middle" fill="#CFE0FF">ky4</text>
+<rect x="670" y="450" width="44" height="32" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="692.0" y="470.2" font-size="12" text-anchor="middle" fill="#CFE0FF">kx5</text>
+<rect x="714" y="450" width="44" height="32" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="736.0" y="470.2" font-size="12" text-anchor="middle" fill="#CFE0FF">ky5</text>
+<rect x="758" y="450" width="44" height="32" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="780.0" y="470.2" font-size="12" text-anchor="middle" fill="#CFE0FF">kx6</text>
+<rect x="802" y="450" width="44" height="32" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="824.0" y="470.2" font-size="12" text-anchor="middle" fill="#CFE0FF">ky6</text>
+<path d="M57 490 v6 H227 v-6" fill="none" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="142.0" y="512" font-size="12" text-anchor="middle" fill="#CFE0FF">box: 4</text>
+<path d="M233 490 v6 H843 v-6" fill="none" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="538.0" y="512" font-size="12" text-anchor="middle" fill="#CFE0FF">7 keypoints × (x, y) = 14</text>
+<text x="54" y="544" font-size="13" text-anchor="start" fill="#CFE0FF">4 + 7×2 = 18   ·   offsets in input pixels from anchor i's centre</text>
+<text x="54" y="580" font-size="12" text-anchor="start" fill="#CFE0FF">scores: same path with 2 and 6 channels → 2016×1</text>
+</svg>

@@ -1,0 +1,84 @@
+flowchart TB
+  subgraph WS["Workstation (Linux, one user, no network at run time)"]
+    subgraph DEVS["Kernel devices"]
+      CAM{{"/dev/video0<br/>V4L2 webcam<br/>MJPEG 1280x720 @ 30"}}
+      UIN{{"/dev/uinput<br/>virtual pointer + keyboard"}}
+    end
+
+    subgraph APP["terrain-app (Bevy window, user)"]
+      A_TRK["terrain-hands LiveTracker<br/>capture + ort tracking threads"]
+      A_REP["ReplaySource<br/>--replay file.json, looped"]
+      A_ECS["Bevy ECS: grab, cursor,<br/>calibration, egui Overlay"]
+    end
+
+    subgraph DESK["terrain-desktop (CLI, user)"]
+      D_TRK["terrain-hands LiveTracker<br/>capture + ort tracking threads"]
+      D_ENG["terrain-gestures Engine<br/>default.ron compiled in"]
+      D_VD["VirtualDesktop<br/>uinput ioctls"]
+    end
+
+    WD["camera watchdog<br/>same exe<br/>--restore-camera-setting"]
+
+    subgraph BLK["terrain-blocks (eframe window, user)"]
+      B_WS["Workspace: tree-sitter<br/>Files + Functionality views"]
+    end
+
+    subgraph SESS["Desktop session"]
+      HYP["Wayland compositor<br/>+ focused apps (herdr)"]
+      BAR["status bar indicator"]
+      NVIM["xdg-terminal-exec nvim"]
+      CARGO["cargo check --quiet"]
+    end
+
+    subgraph STORES["Stores"]
+      MOD[("models/*.onnx<br/>palm + landmark")]
+      CAL[("~/.config/terrain/<br/>calibration.json")]
+      TPL[("~/.config/terrain/<br/>templates/*.ron")]
+      STAT[("$XDG_RUNTIME_DIR/<br/>terrain/status")]
+      FIX[("replay HandFrame JSON<br/>fixtures/demo-drag.json")]
+      CLIPS[("terrain-desktop/tests/clips<br/>frames.json + golden.log")]
+      SRC[("target crate:<br/>*.rs + Cargo.toml")]
+      SIDE[(".terrain-blocks.ron<br/>sidecar")]
+    end
+
+    subgraph DEV["Dev-only tools"]
+      CONV["tools/mediapipe/<br/>convert_models.py (uv)"]
+      REC["record-gesture-clips.sh<br/>v4l2-ctl, ffmpeg, examples"]
+      REP["clip_report.py"]
+    end
+  end
+
+  subgraph OUT["Outside"]
+    GCS["Google MediaPipe assets<br/>storage.googleapis.com"]
+  end
+
+  CAM == "V4L2 mmap MJPEG" ==> A_TRK
+  CAM == "V4L2 mmap MJPEG" ==> D_TRK
+  MOD -- "ort Session load" --> A_TRK
+  MOD -- "ort Session load" --> D_TRK
+  A_TRK == "HandSource (in-proc slot)" ==> A_ECS
+  A_REP -- "HandSource" --> A_ECS
+  FIX -- "read JSON" --> A_REP
+  D_TRK == "HandSource (in-proc slot)" ==> D_ENG
+  D_ENG == "Actions" ==> D_VD
+  D_VD == "evdev rel/abs/key writes" ==> UIN
+  UIN == "input events" ==> HYP
+  D_ENG -- "status lines" --> STAT
+  STAT -- "file watch" --> BAR
+  A_ECS -- "write on calibrate" --> CAL
+  CAL -- "read at start" --> A_ECS
+  CAL -- "read at start" --> D_ENG
+  A_ECS -- "read dir / write .ron" --> TPL
+  A_TRK -- "spawn; stdin/stdout pipe" --> WD
+  D_TRK -- "spawn; stdin/stdout pipe" --> WD
+  WD -- "V4L2 ctrl on stdin EOF" --> CAM
+  B_WS -- "read, rewrite moved items" --> SRC
+  B_WS -- "read / write layout" --> SIDE
+  B_WS -- "spawn, exit status" --> CARGO
+  B_WS -- "spawn on click" --> NVIM
+  CARGO -- "reads" --> SRC
+  CONV -- "HTTPS GET .tflite" --> GCS
+  CONV -- "tf2onnx, write + SOURCES.json" --> MOD
+  REC -- "v4l2-ctl + ffmpeg capture" --> CAM
+  REC -- "replay_clip, replay_desktop" --> CLIPS
+  REP -- "read" --> CLIPS

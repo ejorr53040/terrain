@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" width="900" height="660" font-family="'Fragment Mono', ui-monospace, 'DejaVu Sans Mono', monospace">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#CFE0FF"/></marker><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#7D93FF"/></marker></defs>
+<rect x="0" y="0" width="900" height="660" rx="12" fill="#0D1B3D"/>
+<text x="30" y="36" font-size="18" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">a .safetensors file, and how candle finds a tensor in it</text>
+<rect x="40" y="84" width="100" height="50" rx="3" fill="#CFE0FF" fill-opacity="0.15" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="90.0" y="105.2" font-size="12" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">header len</text>
+<text x="90.0" y="121.2" font-size="12" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">u64 LE</text>
+<rect x="140" y="84" width="300" height="50" rx="3" fill="#CFE0FF" fill-opacity="0.08" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="290.0" y="113.55" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">JSON header (N bytes)</text>
+<rect x="440" y="84" width="420" height="50" rx="3" fill="#CFE0FF" fill-opacity="0.03" stroke="#CFE0FF" stroke-width="1.5"/>
+<path d="M500 84 L500 134" fill="none" stroke="#CFE0FF" stroke-width="1"/>
+<path d="M560 84 L560 134" fill="none" stroke="#CFE0FF" stroke-width="1"/>
+<path d="M640 84 L640 134" fill="none" stroke="#CFE0FF" stroke-width="1"/>
+<path d="M700 84 L700 134" fill="none" stroke="#CFE0FF" stroke-width="1"/>
+<path d="M770 84 L770 134" fill="none" stroke="#CFE0FF" stroke-width="1"/>
+<rect x="560" y="84" width="80" height="50" rx="0" fill="#7D93FF" fill-opacity="0.35" stroke="#7D93FF" stroke-width="2"/>
+<text x="815" y="114" font-size="14" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">…</text>
+<text x="40" y="74" font-size="12" text-anchor="start" fill="#CFE0FF" fill-opacity="0.8" xml:space="preserve" style="white-space:pre">0</text>
+<text x="140" y="74" font-size="12" text-anchor="middle" fill="#CFE0FF" fill-opacity="0.8" xml:space="preserve" style="white-space:pre">8</text>
+<text x="440" y="74" font-size="12" text-anchor="middle" fill="#CFE0FF" fill-opacity="0.8" xml:space="preserve" style="white-space:pre">8+N</text>
+<text x="650" y="74" font-size="12" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">raw tensor bytes, back to back</text>
+<text x="560" y="150" font-size="12" text-anchor="middle" fill="#7D93FF" xml:space="preserve" style="white-space:pre">a</text>
+<text x="640" y="150" font-size="12" text-anchor="middle" fill="#7D93FF" xml:space="preserve" style="white-space:pre">b</text>
+<path d="M140 134 L60 172" fill="none" stroke="#CFE0FF" stroke-width="1.5" stroke-dasharray="3 3" stroke-opacity="0.6"/>
+<path d="M440 134 L520 172" fill="none" stroke="#CFE0FF" stroke-width="1.5" stroke-dasharray="3 3" stroke-opacity="0.6"/>
+<rect x="60" y="172" width="460" height="168" rx="3" fill="#CFE0FF" fill-opacity="0.05" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="76" y="196" font-size="13" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">{</text>
+<text x="76" y="214" font-size="13" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">  "blocks.0.dw.weight": {</text>
+<text x="76" y="232" font-size="13" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">    "dtype": "F32",</text>
+<text x="76" y="250" font-size="13" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">    "shape": [32, 1, 5, 5],</text>
+<text x="76" y="268" font-size="13" text-anchor="start" fill="#7D93FF" xml:space="preserve" style="white-space:pre">    "data_offsets": [a, b]</text>
+<text x="76" y="286" font-size="13" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">  },</text>
+<text x="76" y="304" font-size="13" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">  ...</text>
+<text x="76" y="322" font-size="13" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">}</text>
+<path d="M300 263 C 460 263, 600 240, 600 156" fill="none" stroke="#7D93FF" stroke-width="1.5" marker-end="url(#h)"/>
+<text x="620" y="205" font-size="12" text-anchor="start" fill="#7D93FF" xml:space="preserve" style="white-space:pre">32·1·5·5 × 4 bytes</text>
+<text x="620" y="222" font-size="12" text-anchor="start" fill="#7D93FF" xml:space="preserve" style="white-space:pre">= 3200 bytes of F32</text>
+<text x="620" y="248" font-size="12" text-anchor="start" fill="#CFE0FF" fill-opacity="0.8" xml:space="preserve" style="white-space:pre">offsets count from 8+N,</text>
+<text x="620" y="265" font-size="12" text-anchor="start" fill="#CFE0FF" fill-opacity="0.8" xml:space="preserve" style="white-space:pre">the start of the data</text>
+<text x="30" y="392" font-size="14" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">Rust side: VarBuilder prefixes join with dots</text>
+<text x="40" y="422" font-size="13" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">let dw = conv2d(32, 32, 5, cfg, vb.pp("blocks").pp("0").pp("dw"))?;</text>
+<rect x="40" y="470" width="60" height="32" rx="3" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="70.0" y="490.55" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">vb</text>
+<path d="M100 486 L198 486" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="149" y="478" font-size="12" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">pp("blocks")</text>
+<rect x="200" y="470" width="90" height="32" rx="3" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="245.0" y="490.55" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">blocks</text>
+<path d="M290 486 L388 486" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="339" y="478" font-size="12" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">pp("0")</text>
+<rect x="390" y="470" width="100" height="32" rx="3" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="440.0" y="490.55" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">blocks.0</text>
+<path d="M490 486 L588 486" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="539" y="478" font-size="12" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">pp("dw")</text>
+<rect x="590" y="470" width="130" height="32" rx="3" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="655.0" y="490.55" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">blocks.0.dw</text>
+<path d="M655 502 L655 566" fill="none" stroke="#7D93FF" stroke-width="1.5" marker-end="url(#h)"/>
+<text x="643" y="540" font-size="12" text-anchor="end" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">conv2d asks for "weight"</text>
+<rect x="565" y="568" width="180" height="34" rx="3" fill="#7D93FF" fill-opacity="0.2" stroke="#7D93FF" stroke-width="1.5"/>
+<text x="655.0" y="589.55" font-size="13" text-anchor="middle" fill="#7D93FF" xml:space="preserve" style="white-space:pre">blocks.0.dw.weight</text>
+<text x="757" y="590" font-size="13" text-anchor="start" fill="#7D93FF" xml:space="preserve" style="white-space:pre">= JSON key</text>
+<text x="30" y="640" font-size="12" text-anchor="start" fill="#CFE0FF" fill-opacity="0.85" xml:space="preserve" style="white-space:pre">the file is a lookup table: full dotted name → dtype, shape, byte range.</text>
+</svg>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" width="900" height="450" font-family="'Fragment Mono', ui-monospace, 'DejaVu Sans Mono', monospace">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#CFE0FF"/></marker><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#7D93FF"/></marker></defs>
+<rect x="0" y="0" width="900" height="450" rx="12" fill="#0D1B3D"/>
+<text x="24" y="38" font-size="18" text-anchor="start" fill="#CFE0FF">one frame on CUDA: who does what, when</text>
+<rect x="20" y="62" width="860" height="110" rx="6" fill="none" stroke="#CFE0FF" stroke-width="1" stroke-opacity="0.35"/>
+<rect x="20" y="246" width="860" height="110" rx="6" fill="none" stroke="#CFE0FF" stroke-width="1" stroke-opacity="0.35"/>
+<text x="32" y="82" font-size="13" text-anchor="start" fill="#CFE0FF">CPU (host)</text>
+<text x="32" y="266" font-size="13" text-anchor="start" fill="#CFE0FF">GPU (device)</text>
+<rect x="36" y="104" width="110" height="40" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="91.0" y="128.2" font-size="12" text-anchor="middle" fill="#CFE0FF">camera frame</text>
+<path d="M146 124 H166" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="168" y="104" width="132" height="40" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="234.0" y="120.2" font-size="12" text-anchor="middle" fill="#CFE0FF">letterbox/crop</text>
+<text x="234.0" y="136.2" font-size="12" text-anchor="middle" fill="#CFE0FF">Vec&lt;f32&gt;</text>
+<path d="M300 144 L372 284" fill="none" stroke="#7D93FF" stroke-width="1.5" marker-end="url(#h)"/>
+<text x="318" y="198" font-size="12" text-anchor="end" fill="#7D93FF">upload: Tensor::from_vec</text>
+<text x="318" y="212" font-size="12" text-anchor="end" fill="#7D93FF">on Device::Cuda</text>
+<text x="318" y="226" font-size="12" text-anchor="end" fill="#7D93FF">= host→device copy</text>
+<path d="M384 282 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M392 274 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M400 286 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M408 278 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M416 270 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M424 282 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M432 274 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M440 286 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M448 278 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M456 270 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M464 282 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M472 274 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M480 286 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M488 278 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M496 270 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M504 282 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M512 274 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M520 286 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M528 278 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M536 270 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M544 282 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M552 274 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M560 286 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M568 278 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M576 270 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M584 282 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M592 274 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M600 286 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M608 278 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M616 270 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M624 282 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M632 274 V300" stroke="#CFE0FF" stroke-width="2"/>
+<path d="M640 286 V300" stroke="#CFE0FF" stroke-width="2"/>
+<text x="384" y="320" font-size="12" text-anchor="start" fill="#CFE0FF">kernel launches</text>
+<text x="384" y="336" font-size="12" text-anchor="start" fill="#CFE0FF">(one per op: conv, add, prelu, …)</text>
+<path d="M650 284 L722 144" fill="none" stroke="#7D93FF" stroke-width="1.5" marker-end="url(#h)"/>
+<text x="704" y="198" font-size="12" text-anchor="start" fill="#7D93FF">download: to_vec1</text>
+<text x="704" y="212" font-size="12" text-anchor="start" fill="#7D93FF">= device→host copy</text>
+<text x="704" y="226" font-size="12" text-anchor="start" fill="#7D93FF">+ sync</text>
+<path d="M310 124 H712" fill="none" stroke="#CFE0FF" stroke-width="1.5" stroke-dasharray="5 4" stroke-opacity="0.5"/>
+<text x="511" y="118" font-size="12" text-anchor="middle" fill="#CFE0FF">CPU waits at the sync</text>
+<rect x="728" y="96" width="140" height="56" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="798.0" y="112.2" font-size="12" text-anchor="middle" fill="#CFE0FF">anchors,</text>
+<text x="798.0" y="128.2" font-size="12" text-anchor="middle" fill="#CFE0FF">weighted NMS,</text>
+<text x="798.0" y="144.2" font-size="12" text-anchor="middle" fill="#CFE0FF">landmark glue</text>
+<path d="M36 386 H864" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="864" y="378" font-size="12" text-anchor="end" fill="#CFE0FF">time</text>
+<text x="24" y="428" font-size="12" text-anchor="start" fill="#CFE0FF">small models: launch overhead and the two copies can cost more than the maths saves; measure</text>
+</svg>

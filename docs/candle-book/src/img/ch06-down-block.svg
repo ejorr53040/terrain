@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 630" width="900" height="630" font-family="'Fragment Mono', ui-monospace, 'DejaVu Sans Mono', monospace">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#CFE0FF"/></marker><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#7D93FF"/></marker></defs>
+<rect x="0" y="0" width="900" height="630" rx="12" fill="#0D1B3D"/>
+<text x="30" y="36" font-size="18" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">the down BlazeBlock (stride 2): 32×96×96 → 64×48×48</text>
+<rect x="40" y="200" width="100" height="40" rx="3" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="90.0" y="224.55" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">32×96×96</text>
+<path d="M140 220 L160 220 L160 145 L178 145" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M140 220 L160 220 L160 295 L178 295" fill="none" stroke="#7D93FF" stroke-width="2" marker-end="url(#h)"/>
+<rect x="180" y="125" width="210" height="40" rx="3" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="285.0" y="149.55" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">dw 5×5 stride 2, pad 1|2</text>
+<text x="285" y="184" font-size="12" text-anchor="middle" fill="#CFE0FF" fill-opacity="0.8" xml:space="preserve" style="white-space:pre">32×48×48</text>
+<path d="M390 145 L428 145" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="430" y="125" width="170" height="40" rx="3" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="515.0" y="149.55" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">pw 1×1  32→64</text>
+<text x="515" y="184" font-size="12" text-anchor="middle" fill="#CFE0FF" fill-opacity="0.8" xml:space="preserve" style="white-space:pre">64×48×48</text>
+<rect x="180" y="275" width="210" height="40" rx="3" fill="#7D93FF" fill-opacity="0.1" stroke="#7D93FF" stroke-width="1.5"/>
+<text x="285.0" y="299.55" font-size="13" text-anchor="middle" fill="#7D93FF" xml:space="preserve" style="white-space:pre">max pool 2×2</text>
+<text x="285" y="334" font-size="12" text-anchor="middle" fill="#7D93FF" xml:space="preserve" style="white-space:pre">32×48×48</text>
+<path d="M390 295 L428 295" fill="none" stroke="#7D93FF" stroke-width="2" marker-end="url(#h)"/>
+<rect x="430" y="275" width="170" height="40" rx="3" fill="#7D93FF" fill-opacity="0.1" stroke="#7D93FF" stroke-width="1.5"/>
+<text x="515.0" y="299.55" font-size="13" text-anchor="middle" fill="#7D93FF" xml:space="preserve" style="white-space:pre">pad 32 zero channels</text>
+<text x="515" y="334" font-size="12" text-anchor="middle" fill="#7D93FF" xml:space="preserve" style="white-space:pre">64×48×48 (32 real + 32 zeros)</text>
+<text x="180" y="112" font-size="12" text-anchor="start" fill="#CFE0FF" fill-opacity="0.8" xml:space="preserve" style="white-space:pre">main</text>
+<text x="180" y="262" font-size="12" text-anchor="start" fill="#7D93FF" xml:space="preserve" style="white-space:pre">skip</text>
+<path d="M600 145 L650 145 L650 205" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M600 295 L650 295 L650 235" fill="none" stroke="#7D93FF" stroke-width="2" marker-end="url(#h)"/>
+<circle cx="650" cy="220" r="13" fill="#CFE0FF" fill-opacity="0" stroke="#CFE0FF" stroke-width="1.5"/>
+<path d="M643 220 L657 220" fill="none" stroke="#CFE0FF" stroke-width="1.5"/>
+<path d="M650 213 L650 227" fill="none" stroke="#CFE0FF" stroke-width="1.5"/>
+<path d="M663 220 L683 220" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="685" y="202" width="80" height="36" rx="3" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="725.0" y="224.55" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">PReLU</text>
+<path d="M765 220 L788 220" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="794" y="225" font-size="13" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">64×48×48</text>
+<text x="40" y="400" font-size="13" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">max pool 2×2, stride 2: keep the largest of each 2×2</text>
+<rect x="60" y="422" width="34" height="34" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1"/>
+<text x="77.0" y="444" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">1</text>
+<rect x="94" y="422" width="34" height="34" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1"/>
+<text x="111.0" y="444" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">3</text>
+<rect x="128" y="422" width="34" height="34" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1"/>
+<text x="145.0" y="444" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">2</text>
+<rect x="162" y="422" width="34" height="34" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1"/>
+<text x="179.0" y="444" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">0</text>
+<rect x="60" y="456" width="34" height="34" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1"/>
+<text x="77.0" y="478" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">5</text>
+<rect x="94" y="456" width="34" height="34" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1"/>
+<text x="111.0" y="478" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">2</text>
+<rect x="128" y="456" width="34" height="34" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1"/>
+<text x="145.0" y="478" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">1</text>
+<rect x="162" y="456" width="34" height="34" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1"/>
+<text x="179.0" y="478" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">4</text>
+<rect x="60" y="490" width="34" height="34" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1"/>
+<text x="77.0" y="512" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">0</text>
+<rect x="94" y="490" width="34" height="34" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1"/>
+<text x="111.0" y="512" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">1</text>
+<rect x="128" y="490" width="34" height="34" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1"/>
+<text x="145.0" y="512" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">7</text>
+<rect x="162" y="490" width="34" height="34" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1"/>
+<text x="179.0" y="512" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">2</text>
+<rect x="60" y="524" width="34" height="34" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1"/>
+<text x="77.0" y="546" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">3</text>
+<rect x="94" y="524" width="34" height="34" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1"/>
+<text x="111.0" y="546" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">2</text>
+<rect x="128" y="524" width="34" height="34" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1"/>
+<text x="145.0" y="546" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">1</text>
+<rect x="162" y="524" width="34" height="34" rx="0" fill="#CFE0FF" fill-opacity="0.06" stroke="#CFE0FF" stroke-width="1"/>
+<text x="179.0" y="546" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">6</text>
+<rect x="62" y="424" width="64" height="64" rx="2" fill="#7D93FF" fill-opacity="0" stroke="#7D93FF" stroke-width="2"/>
+<rect x="130" y="424" width="64" height="64" rx="2" fill="#7D93FF" fill-opacity="0" stroke="#7D93FF" stroke-width="2"/>
+<rect x="62" y="492" width="64" height="64" rx="2" fill="#7D93FF" fill-opacity="0" stroke="#7D93FF" stroke-width="2"/>
+<rect x="130" y="492" width="64" height="64" rx="2" fill="#7D93FF" fill-opacity="0" stroke="#7D93FF" stroke-width="2"/>
+<path d="M212 490 L258 490" fill="none" stroke="#7D93FF" stroke-width="1.5" marker-end="url(#h)"/>
+<rect x="270" y="456" width="34" height="34" rx="0" fill="#7D93FF" fill-opacity="0.15" stroke="#7D93FF" stroke-width="1.5"/>
+<text x="287.0" y="478" font-size="13" text-anchor="middle" fill="#7D93FF" xml:space="preserve" style="white-space:pre">5</text>
+<rect x="304" y="456" width="34" height="34" rx="0" fill="#7D93FF" fill-opacity="0.15" stroke="#7D93FF" stroke-width="1.5"/>
+<text x="321.0" y="478" font-size="13" text-anchor="middle" fill="#7D93FF" xml:space="preserve" style="white-space:pre">4</text>
+<rect x="270" y="490" width="34" height="34" rx="0" fill="#7D93FF" fill-opacity="0.15" stroke="#7D93FF" stroke-width="1.5"/>
+<text x="287.0" y="512" font-size="13" text-anchor="middle" fill="#7D93FF" xml:space="preserve" style="white-space:pre">3</text>
+<rect x="304" y="490" width="34" height="34" rx="0" fill="#7D93FF" fill-opacity="0.15" stroke="#7D93FF" stroke-width="1.5"/>
+<text x="321.0" y="512" font-size="13" text-anchor="middle" fill="#7D93FF" xml:space="preserve" style="white-space:pre">7</text>
+<text x="400" y="470" font-size="13" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">block 19 is 256→256: no channels to add,</text>
+<text x="400" y="490" font-size="13" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">so its skip is only the max pool.</text>
+<text x="400" y="524" font-size="12" text-anchor="start" fill="#CFE0FF" fill-opacity="0.8" xml:space="preserve" style="white-space:pre">the zero channels mean the skip only</text>
+<text x="400" y="541" font-size="12" text-anchor="start" fill="#CFE0FF" fill-opacity="0.8" xml:space="preserve" style="white-space:pre">feeds channels 0–31 of the sum.</text>
+<text x="30" y="608" font-size="12" text-anchor="start" fill="#CFE0FF" fill-opacity="0.85" xml:space="preserve" style="white-space:pre">both paths halve H and W, so the shapes agree at (+).</text>
+</svg>

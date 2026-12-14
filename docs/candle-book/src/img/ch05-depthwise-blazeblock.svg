@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" width="900" height="640" font-family="'Fragment Mono', ui-monospace, 'DejaVu Sans Mono', monospace">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#CFE0FF"/></marker><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#7D93FF"/></marker></defs>
+<rect x="0" y="0" width="900" height="640" rx="12" fill="#0D1B3D"/>
+<text x="30" y="36" font-size="18" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">depthwise + pointwise, and the BlazeBlock</text>
+<text x="30" y="66" font-size="14" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">A  depthwise vs pointwise</text>
+<text x="50" y="96" font-size="13" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">depthwise 5×5, groups = C</text>
+<text x="50" y="113" font-size="12" text-anchor="start" fill="#CFE0FF" fill-opacity="0.8" xml:space="preserve" style="white-space:pre">each channel: its own kernel, its own output</text>
+<rect x="50" y="130" width="80" height="32" rx="3" fill="#CFE0FF" fill-opacity="0.08" stroke="#CFE0FF" stroke-width="1.5"/>
+<rect x="56" y="136" width="20" height="20" rx="1" fill="#CFE0FF" fill-opacity="0.2" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="84" y="151" font-size="12" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">ch 0</text>
+<path d="M136 146 L196 146" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="150" y="141" font-size="12" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">k0</text>
+<rect x="200" y="130" width="80" height="32" rx="3" fill="#CFE0FF" fill-opacity="0.08" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="208" y="151" font-size="12" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">out 0</text>
+<rect x="50" y="172" width="80" height="32" rx="3" fill="#CFE0FF" fill-opacity="0.08" stroke="#CFE0FF" stroke-width="1.5"/>
+<rect x="56" y="178" width="20" height="20" rx="1" fill="#CFE0FF" fill-opacity="0.2" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="84" y="193" font-size="12" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">ch 1</text>
+<path d="M136 188 L196 188" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="150" y="183" font-size="12" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">k1</text>
+<rect x="200" y="172" width="80" height="32" rx="3" fill="#CFE0FF" fill-opacity="0.08" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="208" y="193" font-size="12" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">out 1</text>
+<rect x="50" y="214" width="80" height="32" rx="3" fill="#CFE0FF" fill-opacity="0.08" stroke="#CFE0FF" stroke-width="1.5"/>
+<rect x="56" y="220" width="20" height="20" rx="1" fill="#CFE0FF" fill-opacity="0.2" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="84" y="235" font-size="12" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">ch 2</text>
+<path d="M136 230 L196 230" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="150" y="225" font-size="12" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">k2</text>
+<rect x="200" y="214" width="80" height="32" rx="3" fill="#CFE0FF" fill-opacity="0.08" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="208" y="235" font-size="12" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">out 2</text>
+<rect x="50" y="268" width="80" height="32" rx="3" fill="#CFE0FF" fill-opacity="0.08" stroke="#CFE0FF" stroke-width="1.5"/>
+<rect x="56" y="274" width="20" height="20" rx="1" fill="#CFE0FF" fill-opacity="0.2" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="84" y="289" font-size="12" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">ch C−1</text>
+<path d="M136 284 L196 284" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="150" y="279" font-size="12" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">kC−1</text>
+<rect x="200" y="268" width="80" height="32" rx="3" fill="#CFE0FF" fill-opacity="0.08" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="208" y="289" font-size="12" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">out C−1</text>
+<text x="90" y="258" font-size="14" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">⋮</text>
+<text x="240" y="258" font-size="14" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">⋮</text>
+<path d="M440 85 L440 305" fill="none" stroke="#CFE0FF" stroke-width="1.5" stroke-dasharray="4 4" stroke-opacity="0.5"/>
+<text x="480" y="96" font-size="13" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">pointwise 1×1: mixes channels</text>
+<text x="480" y="113" font-size="12" text-anchor="start" fill="#CFE0FF" fill-opacity="0.8" xml:space="preserve" style="white-space:pre">out_j(pixel) = Σ_c w_jc · x_c(pixel)</text>
+<rect x="480" y="130" width="80" height="32" rx="3" fill="#CFE0FF" fill-opacity="0.08" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="486" y="151" font-size="12" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">ch 0</text>
+<circle cx="545" cy="146" r="3.5" fill="#CFE0FF" fill-opacity="1" stroke="#CFE0FF" stroke-width="1.5"/>
+<path d="M549 146 L736 216" fill="none" stroke="#CFE0FF" stroke-width="1"/>
+<rect x="480" y="172" width="80" height="32" rx="3" fill="#CFE0FF" fill-opacity="0.08" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="486" y="193" font-size="12" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">ch 1</text>
+<circle cx="545" cy="188" r="3.5" fill="#CFE0FF" fill-opacity="1" stroke="#CFE0FF" stroke-width="1.5"/>
+<path d="M549 188 L736 216" fill="none" stroke="#CFE0FF" stroke-width="1"/>
+<rect x="480" y="214" width="80" height="32" rx="3" fill="#CFE0FF" fill-opacity="0.08" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="486" y="235" font-size="12" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">ch 2</text>
+<circle cx="545" cy="230" r="3.5" fill="#CFE0FF" fill-opacity="1" stroke="#CFE0FF" stroke-width="1.5"/>
+<path d="M549 230 L736 216" fill="none" stroke="#CFE0FF" stroke-width="1"/>
+<rect x="480" y="268" width="80" height="32" rx="3" fill="#CFE0FF" fill-opacity="0.08" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="486" y="289" font-size="12" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">ch C−1</text>
+<circle cx="545" cy="284" r="3.5" fill="#CFE0FF" fill-opacity="1" stroke="#CFE0FF" stroke-width="1.5"/>
+<path d="M549 284 L736 216" fill="none" stroke="#CFE0FF" stroke-width="1"/>
+<text x="520" y="258" font-size="14" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">⋮</text>
+<rect x="720" y="200" width="90" height="32" rx="3" fill="#CFE0FF" fill-opacity="0.08" stroke="#CFE0FF" stroke-width="1.5"/>
+<circle cx="740" cy="216" r="3.5" fill="#CFE0FF" fill-opacity="1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="752" y="221" font-size="12" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">out j</text>
+<text x="720" y="252" font-size="12" text-anchor="start" fill="#CFE0FF" fill-opacity="0.8" xml:space="preserve" style="white-space:pre">one weight per</text>
+<text x="720" y="268" font-size="12" text-anchor="start" fill="#CFE0FF" fill-opacity="0.8" xml:space="preserve" style="white-space:pre">input channel</text>
+<rect x="40" y="322" width="820" height="88" rx="3" fill="#CFE0FF" fill-opacity="0.05" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="60" y="346" font-size="13" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">regular 5×5, C→C               25·C² weights</text>
+<text x="60" y="368" font-size="13" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">depthwise 5×5 + pointwise 1×1  25·C + C²</text>
+<text x="60" y="393" font-size="13" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">C = 128:  409,600  vs  19,584   (≈ 21× fewer)</text>
+<text x="30" y="456" font-size="14" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">B  BlazeBlock (stride 1)</text>
+<text x="60" y="565" font-size="14" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">x</text>
+<path d="M72 560 L108 560" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="110" y="542" width="170" height="36" rx="3" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="195.0" y="564.55" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">dw 5×5, groups=C</text>
+<path d="M280 560 L318 560" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="320" y="542" width="110" height="36" rx="3" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="375.0" y="564.55" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">pw 1×1</text>
+<path d="M430 560 L475 560" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<circle cx="490" cy="560" r="13" fill="#CFE0FF" fill-opacity="0" stroke="#CFE0FF" stroke-width="1.5"/>
+<path d="M483 560 L497 560" fill="none" stroke="#CFE0FF" stroke-width="1.5"/>
+<path d="M490 553 L490 567" fill="none" stroke="#CFE0FF" stroke-width="1.5"/>
+<path d="M503 560 L548 560" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="550" y="542" width="100" height="36" rx="3" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="600.0" y="564.55" font-size="13" text-anchor="middle" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">PReLU</text>
+<path d="M650 560 L688 560" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="698" y="565" font-size="14" text-anchor="start" fill="#CFE0FF" xml:space="preserve" style="white-space:pre">out</text>
+<path d="M60 548 L60 500 L490 500 L490 545" fill="none" stroke="#7D93FF" stroke-width="2" marker-end="url(#h)"/>
+<text x="200" y="492" font-size="12" text-anchor="start" fill="#7D93FF" xml:space="preserve" style="white-space:pre">skip: x added back unchanged</text>
+<text x="30" y="618" font-size="12" text-anchor="start" fill="#CFE0FF" fill-opacity="0.85" xml:space="preserve" style="white-space:pre">out = PReLU(x + pw(dw(x)))</text>
+</svg>

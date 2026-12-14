@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" width="900" height="660" font-family="'Fragment Mono', ui-monospace, 'DejaVu Sans Mono', monospace">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#CFE0FF"/></marker><marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#7D93FF"/></marker></defs>
+<rect x="0" y="0" width="900" height="660" rx="12" fill="#0D1B3D"/>
+<text x="24" y="38" font-size="18" text-anchor="start" fill="#CFE0FF">hand landmark model (MobileNetV2-style)</text>
+<rect x="30" y="62" width="150" height="40" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="105.0" y="86.2" font-size="12" text-anchor="middle" fill="#CFE0FF">1×224×224×3 NHWC</text>
+<path d="M180 82 H268" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="224" y="74" font-size="12" text-anchor="middle" fill="#CFE0FF">Transpose</text>
+<rect x="270" y="62" width="100" height="40" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="320.0" y="86.2" font-size="12" text-anchor="middle" fill="#CFE0FF">3×224×224</text>
+<path d="M370 82 H408" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="410" y="56" width="250" height="52" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="535.0" y="78.2" font-size="12" text-anchor="middle" fill="#CFE0FF">stem conv 3×3 s2, pad (0,0,1,1)</text>
+<text x="535.0" y="94.2" font-size="12" text-anchor="middle" fill="#CFE0FF">3→24 + ReLU6</text>
+<path d="M660 82 H698" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="700" y="62" width="110" height="40" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="755.0" y="86.2" font-size="12" text-anchor="middle" fill="#CFE0FF">24×112×112</text>
+<path d="M755 102 V122 H275 V138" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="30" y="140" width="490" height="336" fill="#CFE0FF" fill-opacity="0.05" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="40" y="157" font-size="13" text-anchor="start" fill="#CFE0FF">#</text>
+<text x="95" y="157" font-size="13" text-anchor="start" fill="#CFE0FF">expand</text>
+<text x="170" y="157" font-size="13" text-anchor="start" fill="#CFE0FF">kernel</text>
+<text x="240" y="157" font-size="13" text-anchor="start" fill="#CFE0FF">stride</text>
+<text x="305" y="157" font-size="13" text-anchor="start" fill="#CFE0FF">out</text>
+<text x="360" y="157" font-size="13" text-anchor="start" fill="#CFE0FF">residual</text>
+<text x="445" y="157" font-size="13" text-anchor="start" fill="#CFE0FF">H×W</text>
+<path d="M30 164 H520" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="40" y="181" font-size="13" text-anchor="start" fill="#CFE0FF">0</text>
+<text x="95" y="181" font-size="13" text-anchor="start" fill="#CFE0FF">none</text>
+<text x="170" y="181" font-size="13" text-anchor="start" fill="#CFE0FF">3×3</text>
+<text x="240" y="181" font-size="13" text-anchor="start" fill="#CFE0FF">1</text>
+<text x="305" y="181" font-size="13" text-anchor="start" fill="#CFE0FF">16</text>
+<text x="360" y="181" font-size="13" text-anchor="start" fill="#CFE0FF">no</text>
+<text x="445" y="181" font-size="13" text-anchor="start" fill="#CFE0FF">112</text>
+<rect x="31" y="189" width="488" height="22" fill="#7D93FF" fill-opacity="0.16"/>
+<text x="40" y="205" font-size="13" text-anchor="start" fill="#7D93FF">1</text>
+<text x="95" y="205" font-size="13" text-anchor="start" fill="#7D93FF">64</text>
+<text x="170" y="205" font-size="13" text-anchor="start" fill="#7D93FF">3×3</text>
+<text x="240" y="205" font-size="13" text-anchor="start" fill="#7D93FF">2</text>
+<text x="305" y="205" font-size="13" text-anchor="start" fill="#7D93FF">24</text>
+<text x="360" y="205" font-size="13" text-anchor="start" fill="#7D93FF">no</text>
+<text x="445" y="205" font-size="13" text-anchor="start" fill="#7D93FF">112→56</text>
+<path d="M30 212 H520" stroke="#CFE0FF" stroke-width="1" stroke-opacity="0.25"/>
+<text x="40" y="229" font-size="13" text-anchor="start" fill="#CFE0FF">2</text>
+<text x="95" y="229" font-size="13" text-anchor="start" fill="#CFE0FF">144</text>
+<text x="170" y="229" font-size="13" text-anchor="start" fill="#CFE0FF">3×3</text>
+<text x="240" y="229" font-size="13" text-anchor="start" fill="#CFE0FF">1</text>
+<text x="305" y="229" font-size="13" text-anchor="start" fill="#CFE0FF">24</text>
+<text x="360" y="229" font-size="13" text-anchor="start" fill="#CFE0FF">yes</text>
+<text x="445" y="229" font-size="13" text-anchor="start" fill="#CFE0FF">56</text>
+<rect x="31" y="237" width="488" height="22" fill="#7D93FF" fill-opacity="0.16"/>
+<text x="40" y="253" font-size="13" text-anchor="start" fill="#7D93FF">3</text>
+<text x="95" y="253" font-size="13" text-anchor="start" fill="#7D93FF">144</text>
+<text x="170" y="253" font-size="13" text-anchor="start" fill="#7D93FF">5×5</text>
+<text x="240" y="253" font-size="13" text-anchor="start" fill="#7D93FF">2</text>
+<text x="305" y="253" font-size="13" text-anchor="start" fill="#7D93FF">40</text>
+<text x="360" y="253" font-size="13" text-anchor="start" fill="#7D93FF">no</text>
+<text x="445" y="253" font-size="13" text-anchor="start" fill="#7D93FF">56→28</text>
+<path d="M30 260 H520" stroke="#CFE0FF" stroke-width="1" stroke-opacity="0.25"/>
+<text x="40" y="277" font-size="13" text-anchor="start" fill="#CFE0FF">4</text>
+<text x="95" y="277" font-size="13" text-anchor="start" fill="#CFE0FF">240</text>
+<text x="170" y="277" font-size="13" text-anchor="start" fill="#CFE0FF">5×5</text>
+<text x="240" y="277" font-size="13" text-anchor="start" fill="#CFE0FF">1</text>
+<text x="305" y="277" font-size="13" text-anchor="start" fill="#CFE0FF">40</text>
+<text x="360" y="277" font-size="13" text-anchor="start" fill="#CFE0FF">yes</text>
+<text x="445" y="277" font-size="13" text-anchor="start" fill="#CFE0FF">28</text>
+<rect x="31" y="285" width="488" height="22" fill="#7D93FF" fill-opacity="0.16"/>
+<text x="40" y="301" font-size="13" text-anchor="start" fill="#7D93FF">5</text>
+<text x="95" y="301" font-size="13" text-anchor="start" fill="#7D93FF">240</text>
+<text x="170" y="301" font-size="13" text-anchor="start" fill="#7D93FF">3×3</text>
+<text x="240" y="301" font-size="13" text-anchor="start" fill="#7D93FF">2</text>
+<text x="305" y="301" font-size="13" text-anchor="start" fill="#7D93FF">80</text>
+<text x="360" y="301" font-size="13" text-anchor="start" fill="#7D93FF">no</text>
+<text x="445" y="301" font-size="13" text-anchor="start" fill="#7D93FF">28→14</text>
+<path d="M30 308 H520" stroke="#CFE0FF" stroke-width="1" stroke-opacity="0.25"/>
+<text x="40" y="325" font-size="13" text-anchor="start" fill="#CFE0FF">6</text>
+<text x="95" y="325" font-size="13" text-anchor="start" fill="#CFE0FF">480</text>
+<text x="170" y="325" font-size="13" text-anchor="start" fill="#CFE0FF">3×3</text>
+<text x="240" y="325" font-size="13" text-anchor="start" fill="#CFE0FF">1</text>
+<text x="305" y="325" font-size="13" text-anchor="start" fill="#CFE0FF">80</text>
+<text x="360" y="325" font-size="13" text-anchor="start" fill="#CFE0FF">yes</text>
+<text x="445" y="325" font-size="13" text-anchor="start" fill="#CFE0FF">14</text>
+<path d="M30 332 H520" stroke="#CFE0FF" stroke-width="1" stroke-opacity="0.25"/>
+<text x="40" y="349" font-size="13" text-anchor="start" fill="#CFE0FF">7</text>
+<text x="95" y="349" font-size="13" text-anchor="start" fill="#CFE0FF">480</text>
+<text x="170" y="349" font-size="13" text-anchor="start" fill="#CFE0FF">3×3</text>
+<text x="240" y="349" font-size="13" text-anchor="start" fill="#CFE0FF">1</text>
+<text x="305" y="349" font-size="13" text-anchor="start" fill="#CFE0FF">80</text>
+<text x="360" y="349" font-size="13" text-anchor="start" fill="#CFE0FF">yes</text>
+<text x="445" y="349" font-size="13" text-anchor="start" fill="#CFE0FF">14</text>
+<path d="M30 356 H520" stroke="#CFE0FF" stroke-width="1" stroke-opacity="0.25"/>
+<text x="40" y="373" font-size="13" text-anchor="start" fill="#CFE0FF">8</text>
+<text x="95" y="373" font-size="13" text-anchor="start" fill="#CFE0FF">480</text>
+<text x="170" y="373" font-size="13" text-anchor="start" fill="#CFE0FF">5×5</text>
+<text x="240" y="373" font-size="13" text-anchor="start" fill="#CFE0FF">1</text>
+<text x="305" y="373" font-size="13" text-anchor="start" fill="#CFE0FF">112</text>
+<text x="360" y="373" font-size="13" text-anchor="start" fill="#CFE0FF">no</text>
+<text x="445" y="373" font-size="13" text-anchor="start" fill="#CFE0FF">14</text>
+<path d="M30 380 H520" stroke="#CFE0FF" stroke-width="1" stroke-opacity="0.25"/>
+<text x="40" y="397" font-size="13" text-anchor="start" fill="#CFE0FF">9</text>
+<text x="95" y="397" font-size="13" text-anchor="start" fill="#CFE0FF">672</text>
+<text x="170" y="397" font-size="13" text-anchor="start" fill="#CFE0FF">5×5</text>
+<text x="240" y="397" font-size="13" text-anchor="start" fill="#CFE0FF">1</text>
+<text x="305" y="397" font-size="13" text-anchor="start" fill="#CFE0FF">112</text>
+<text x="360" y="397" font-size="13" text-anchor="start" fill="#CFE0FF">yes</text>
+<text x="445" y="397" font-size="13" text-anchor="start" fill="#CFE0FF">14</text>
+<path d="M30 404 H520" stroke="#CFE0FF" stroke-width="1" stroke-opacity="0.25"/>
+<text x="40" y="421" font-size="13" text-anchor="start" fill="#CFE0FF">10</text>
+<text x="95" y="421" font-size="13" text-anchor="start" fill="#CFE0FF">672</text>
+<text x="170" y="421" font-size="13" text-anchor="start" fill="#CFE0FF">5×5</text>
+<text x="240" y="421" font-size="13" text-anchor="start" fill="#CFE0FF">1</text>
+<text x="305" y="421" font-size="13" text-anchor="start" fill="#CFE0FF">112</text>
+<text x="360" y="421" font-size="13" text-anchor="start" fill="#CFE0FF">yes</text>
+<text x="445" y="421" font-size="13" text-anchor="start" fill="#CFE0FF">14</text>
+<rect x="31" y="429" width="488" height="22" fill="#7D93FF" fill-opacity="0.16"/>
+<text x="40" y="445" font-size="13" text-anchor="start" fill="#7D93FF">11</text>
+<text x="95" y="445" font-size="13" text-anchor="start" fill="#7D93FF">672</text>
+<text x="170" y="445" font-size="13" text-anchor="start" fill="#7D93FF">5×5</text>
+<text x="240" y="445" font-size="13" text-anchor="start" fill="#7D93FF">2</text>
+<text x="305" y="445" font-size="13" text-anchor="start" fill="#7D93FF">192</text>
+<text x="360" y="445" font-size="13" text-anchor="start" fill="#7D93FF">no</text>
+<text x="445" y="445" font-size="13" text-anchor="start" fill="#7D93FF">14→7</text>
+<path d="M30 452 H520" stroke="#CFE0FF" stroke-width="1" stroke-opacity="0.25"/>
+<text x="40" y="469" font-size="13" text-anchor="start" fill="#CFE0FF">12–14</text>
+<text x="95" y="469" font-size="13" text-anchor="start" fill="#CFE0FF">1152</text>
+<text x="170" y="469" font-size="13" text-anchor="start" fill="#CFE0FF">5×5</text>
+<text x="240" y="469" font-size="13" text-anchor="start" fill="#CFE0FF">1</text>
+<text x="305" y="469" font-size="13" text-anchor="start" fill="#CFE0FF">192</text>
+<text x="360" y="469" font-size="13" text-anchor="start" fill="#CFE0FF">yes</text>
+<text x="445" y="469" font-size="13" text-anchor="start" fill="#CFE0FF">7</text>
+<path d="M520 464.0 H545 V156 H568" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="570" y="140" width="300" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="720.0" y="160.55" font-size="13" text-anchor="middle" fill="#CFE0FF">192×7×7</text>
+<path d="M720 172 V194" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="570" y="196" width="300" height="48" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="720.0" y="216.2" font-size="12" text-anchor="middle" fill="#CFE0FF">tail: expand 1×1 192→1152 + ReLU6</text>
+<text x="720.0" y="232.2" font-size="12" text-anchor="middle" fill="#CFE0FF">dw 3×3 + ReLU6</text>
+<path d="M720 244 V266" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="570" y="268" width="300" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="720.0" y="288.55" font-size="13" text-anchor="middle" fill="#CFE0FF">1152×7×7</text>
+<path d="M720 300 V322" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="570" y="324" width="300" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="720.0" y="344.55" font-size="13" text-anchor="middle" fill="#CFE0FF">global average pool</text>
+<path d="M720 356 V378" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="570" y="380" width="300" height="32" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="720.0" y="400.55" font-size="13" text-anchor="middle" fill="#CFE0FF">1152</text>
+<path d="M720 412 V426 H590 V568" fill="none" stroke="#CFE0FF" stroke-width="1.5"/>
+<path d="M590 454 H608" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="610" y="440" width="260" height="28" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="740.0" y="458.2" font-size="12" text-anchor="middle" fill="#CFE0FF">image 63</text>
+<path d="M590 492 H608" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="610" y="478" width="260" height="28" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="740.0" y="496.2" font-size="12" text-anchor="middle" fill="#CFE0FF">presence 1 · sigmoid</text>
+<path d="M590 530 H608" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="610" y="516" width="260" height="28" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="740.0" y="534.2" font-size="12" text-anchor="middle" fill="#CFE0FF">handedness 1 · sigmoid</text>
+<path d="M590 568 H608" fill="none" stroke="#CFE0FF" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="610" y="554" width="260" height="28" rx="4" fill="#CFE0FF" fill-opacity="0.1" stroke="#CFE0FF" stroke-width="1.5"/>
+<text x="740.0" y="572.2" font-size="12" text-anchor="middle" fill="#CFE0FF">world 63</text>
+<text x="720" y="616" font-size="12" text-anchor="middle" fill="#CFE0FF">four dense heads</text>
+<text x="30" y="520" font-size="13" text-anchor="start" fill="#CFE0FF">stride-2 rows (highlighted) halve the grid:</text>
+<text x="30" y="542" font-size="14" text-anchor="start" fill="#7D93FF">112 → 56 → 28 → 14 → 7</text>
+<text x="30" y="576" font-size="12" text-anchor="start" fill="#CFE0FF">residual = yes only where stride is 1 and in == out channels</text>
+<text x="24" y="640" font-size="12" text-anchor="start" fill="#CFE0FF">15 inverted-residual blocks between the stem and the tail</text>
+</svg>
