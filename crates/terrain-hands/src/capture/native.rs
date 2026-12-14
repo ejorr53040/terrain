@@ -35,14 +35,24 @@ pub(super) fn open(device: &str) -> Result<Camera, CameraError> {
             "camera access was refused; allow it in System Settings > Privacy & Security > Camera",
         )));
     }
-    // The capture mode, or the nearest the camera has: Macs' cameras send
-    // YUYV or NV12, not MJPEG.
-    let mode = CameraFormat::new(Resolution::new(WIDTH, HEIGHT), FrameFormat::MJPEG, FPS);
-    let request = RequestedFormat::new::<RgbAFormat>(RequestedFormatType::Closest(mode));
-    let mut camera = nokhwa::Camera::new(CameraIndex::Index(index), request)
-        .map_err(|e| open_err(io::Error::other(e)))?;
+    // nokhwa's Closest only matches the one pixel format asked for, so try
+    // each one RGBA decodes from, MJPEG first: Macs' and many Windows
+    // laptops' cameras send YUYV or NV12, not MJPEG.
+    let resolution = Resolution::new(WIDTH, HEIGHT);
+    let mut opened = Err(nokhwa::NokhwaError::GeneralError(
+        "no pixel format to try".into(),
+    ));
+    for &format in RgbAFormat::FORMATS {
+        let mode = CameraFormat::new(resolution, format, FPS);
+        let request = RequestedFormat::new::<RgbAFormat>(RequestedFormatType::Closest(mode));
+        opened = nokhwa::Camera::new(CameraIndex::Index(index), request);
+        if opened.is_ok() {
+            break;
+        }
+    }
+    let mut camera = opened.map_err(|e| open_err(io::Error::other(e)))?;
     let got = camera.camera_format();
-    if got.resolution() != mode.resolution() {
+    if got.resolution() != resolution {
         return Err(CameraError::Unsupported {
             device: device.to_string(),
             got: got.to_string(),
