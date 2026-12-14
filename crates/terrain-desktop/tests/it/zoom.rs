@@ -6,7 +6,7 @@
 use std::fs;
 use std::path::Path;
 
-use terrain_desktop::{Action, Button, DesktopControl};
+use terrain_desktop::{Action, Button};
 use terrain_hands::{CameraModel, HandFrame};
 
 fn clip(name: &str) -> Vec<HandFrame> {
@@ -18,7 +18,7 @@ fn clip(name: &str) -> Vec<HandFrame> {
 }
 
 fn run(frames: &[HandFrame]) -> Vec<Action> {
-    let mut control = DesktopControl::new(CameraModel::default());
+    let mut control = crate::support::control(CameraModel::default());
     frames.iter().flat_map(|f| control.update(f)).collect()
 }
 

@@ -7,9 +7,15 @@ license.workspace = true
 [dependencies]
 terrain-hands.workspace = true
 terrain-gestures.workspace = true
+ctrlc = { version = "3.5", features = ["termination"] }
 glam = "0.32"
-libc = "0.2.189"
 serde_json.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2.189"
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+enigo = { version = "0.6.1", default-features = false }
 
 [dev-dependencies]
 terrain-hands = { workspace = true, features = ["synthetic"] }

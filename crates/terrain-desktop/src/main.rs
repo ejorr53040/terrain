@@ -4,8 +4,9 @@
 //! control; lower it back to the keyboard to give control up. The palm
 //! points; the gestures are the built-in gesture file's.
 //!
-//! `--camera <device>` picks the webcam (default `/dev/video0`); the camera
-//! calibration the 3D app saves is used if there is one. `--probe` skips
+//! `--camera <device>` picks the webcam (`/dev/video0`, or camera `0` off
+//! Linux, by default); the camera calibration the 3D app saves is used if
+//! there is one. `--probe` skips
 //! the camera and sweeps the pointer, to check the desktop takes input;
 //! `--dry-run` tracks hands and prints what it would do, touching nothing.
 //! Ctrl-C stops, letting go of anything held.
@@ -24,7 +25,7 @@ use std::{
 };
 
 use glam::Vec2;
-use terrain_desktop::{Action, DesktopControl, Status, VirtualDesktop};
+use terrain_desktop::{Action, DesktopControl, GestureFile, Status, VirtualDesktop};
 use terrain_hands::{CameraModel, HandSource, LiveTracker, capture};
 
 /// How often new hand frames are looked for.
@@ -35,7 +36,7 @@ const STALLED: Duration = Duration::from_millis(500);
 /// How often a dry run reports where the hand points.
 const REPORT_EVERY: Duration = Duration::from_secs(1);
 
-/// Set by Ctrl-C (or SIGTERM): time to stop.
+/// Set by Ctrl-C (or SIGTERM, SIGHUP): time to stop.
 static STOP: AtomicBool = AtomicBool::new(false);
 
 fn main() {
@@ -49,9 +50,7 @@ fn main() {
     let dry_run = args.iter().any(|a| a == "--dry-run");
     let mut desktop = (!dry_run).then(|| {
         VirtualDesktop::new().unwrap_or_else(|e| {
-            eprintln!(
-                "can't create virtual input devices (needs write access to /dev/uinput): {e}"
-            );
+            eprintln!("can't create virtual input devices: {e}");
             std::process::exit(1);
         })
     });
@@ -70,7 +69,7 @@ fn main() {
         std::process::exit(1);
     });
     let mut hands = tracker.hand_source();
-    let mut control = DesktopControl::new(camera);
+    let mut control = DesktopControl::new(camera, GestureFile::default_gestures());
     let started = Instant::now();
     let mut had_control = false;
     let mut last_frame = Instant::now();
@@ -174,14 +173,7 @@ fn probe(desktop: &mut VirtualDesktop) {
     }
 }
 
-/// Sets `STOP` on SIGINT or SIGTERM.
+/// Sets `STOP` on Ctrl-C, or on SIGTERM and SIGHUP.
 fn stop_on_signals() {
-    extern "C" fn on_signal(_: libc::c_int) {
-        STOP.store(true, Ordering::Relaxed);
-    }
-    // SAFETY: the handler only stores to an atomic, which is signal-safe.
-    unsafe {
-        libc::signal(libc::SIGINT, on_signal as *const () as libc::sighandler_t);
-        libc::signal(libc::SIGTERM, on_signal as *const () as libc::sighandler_t);
-    }
+    ctrlc::set_handler(|| STOP.store(true, Ordering::Relaxed)).expect("a Ctrl-C handler");
 }

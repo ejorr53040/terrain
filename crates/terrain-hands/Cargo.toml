@@ -10,10 +10,20 @@ synthetic = []
 
 [dependencies]
 glam = { version = "0.32", features = ["serde"] }
-libc = "0.2.189"
-ort = "2.0.0-rc.13"
+# Without copy-dylibs: its build script fails on Windows with cargo's
+# current build-dir layout, and Windows already ships the DirectML.dll it copies.
+ort = { version = "2.0.0-rc.13", default-features = false, features = ["std", "tracing", "download-binaries", "tls-native", "api-27"] }
 
 serde.workspace = true
 serde_json.workspace = true
-v4l = "0.14.0"
 zune-jpeg = "0.5.15"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2.189"
+v4l = "0.14.0"
+
+[target.'cfg(windows)'.dependencies]
+nokhwa = { version = "0.10.11", default-features = false, features = ["input-msmf", "camera-sync-impl"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+nokhwa = { version = "0.10.11", default-features = false, features = ["input-avfoundation", "camera-sync-impl"] }

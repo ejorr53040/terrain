@@ -40,6 +40,7 @@ const KEY_J: u16 = 36;
 const KEY_K: u16 = 37;
 const KEY_L: u16 = 38;
 const KEY_X: u16 = 45;
+const KEY_F11: u16 = 87;
 const KEY_LEFTALT: u16 = 56;
 const KEY_UP: u16 = 103;
 const KEY_LEFT: u16 = 105;
@@ -116,7 +117,10 @@ impl Device {
         let file = OpenOptions::new()
             .write(true)
             .custom_flags(libc::O_NONBLOCK)
-            .open("/dev/uinput")?;
+            .open("/dev/uinput")
+            .map_err(|e| {
+                io::Error::new(e.kind(), format!("needs write access to /dev/uinput: {e}"))
+            })?;
         let fd = file.as_raw_fd();
         let ioctl = |request: libc::c_ulong, arg: libc::c_ulong| -> io::Result<()> {
             // SAFETY: each request below is passed the argument type
@@ -286,6 +290,7 @@ impl VirtualDesktop {
             Button::X => (&mut self.keyboard, KEY_X),
             Button::Equal => (&mut self.keyboard, KEY_EQUAL),
             Button::Minus => (&mut self.keyboard, KEY_MINUS),
+            Button::F11 => (&mut self.keyboard, KEY_F11),
         };
         device.send(&[(EV_KEY, code, value)])
     }

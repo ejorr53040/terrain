@@ -105,7 +105,7 @@ fn the_reach_is_in_the_camera_picture_whatever_tilt_the_3d_app_calibrated() {
         .hold(AHEAD, Fingers::Open, 20)
         .hold(AHEAD, Fingers::Pinch, 8)
         .hold(AHEAD, Fingers::Open, 5);
-    let mut control = terrain_desktop::DesktopControl::new(camera);
+    let mut control = crate::support::control(camera);
     let inputs: Vec<Action> = script
         .frames
         .iter()
